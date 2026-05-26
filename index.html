@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScrollOut — Scroll Less. Live More.</title>
+<meta name="description" content="Block distracting apps. Build focus habits. Reclaim your time. The #1 screen time blocker for iOS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── CSS Variables ─────────────────────────────────────────────────── */
+:root {
+  --bg: #08080f;
+  --bg2: #0d0d1a;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.12);
+  --violet: #7c5cfc;
+  --teal: #2dd4bf;
+  --violet2: #9b7ffe;
+  --teal2: #5eead4;
+  --text: #ffffff;
+  --text2: rgba(255,255,255,0.65);
+  --text3: rgba(255,255,255,0.35);
+  --grad: linear-gradient(135deg, #7c5cfc, #2dd4bf);
+  --grad2: linear-gradient(135deg, #9b7ffe, #5eead4);
+  --shadow: 0 24px 64px rgba(124,92,252,0.18);
+}
+
+/* ─── Reset ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Manrope', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; }
+
+/* ─── Typography ────────────────────────────────────────────────────── */
+.syne { font-family: 'Syne', sans-serif; }
+
+/* ─── Utilities ─────────────────────────────────────────────────────── */
+.grad-text {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(124,92,252,0.12);
+  border: 1px solid rgba(124,92,252,0.25);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--violet2);
+}
+.glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* ─── Fade-up animation ─────────────────────────────────────────────── */
+.fade-up {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1);
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+.fade-up.d1 { transition-delay: 0.05s; }
+.fade-up.d2 { transition-delay: 0.12s; }
+.fade-up.d3 { transition-delay: 0.19s; }
+.fade-up.d4 { transition-delay: 0.26s; }
+.fade-up.d5 { transition-delay: 0.33s; }
+.fade-up.d6 { transition-delay: 0.40s; }
+
+/* ─── NAVBAR ────────────────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  background: rgba(8,8,15,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  height: 64px;
+  display: flex; align-items: center;
+  padding: 0 32px;
+  transition: background 0.3s;
+}
+nav.scrolled { background: rgba(8,8,15,0.97); }
+.nav-inner {
+  width: 100%; max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative;
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 19px;
+  display: flex; align-items: center; gap: 7px;
+  flex-shrink: 0;
+}
+.nav-logo span { font-size: 20px; }
+.nav-links {
+  display: flex; align-items: center; gap: 2px;
+  list-style: none;
+  position: absolute; left: 50%; transform: translateX(-50%);
+}
+.nav-links a {
+  font-size: 14px; font-weight: 500; color: var(--text2);
+  transition: color 0.2s; padding: 6px 12px; border-radius: 6px;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.nav-cta {
+  background: #fff; color: #08080f;
+  padding: 9px 20px; border-radius: 8px;
+  font-size: 13.5px; font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,255,255,0.2); }
+.nav-hamburger {
+  display: none; background: none; border: none; cursor: pointer;
+  padding: 4px; color: var(--text2); transition: color 0.2s;
+}
+.nav-hamburger:hover { color: var(--text); }
+.hamburger-icon { display: flex; flex-direction: column; gap: 5px; }
+.hamburger-icon span {
+  display: block; width: 22px; height: 2px;
+  background: currentColor; border-radius: 2px;
+  transition: transform 0.3s cubic-bezier(.22,1,.36,1), opacity 0.25s;
+}
+.nav-hamburger.open .hamburger-icon span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-hamburger.open .hamburger-icon span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav-hamburger.open .hamburger-icon span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.nav-mobile-cta { display: none; }
+
+/* ─── MOBILE MENU OVERLAY ───────────────────────────────────────────── */
+#mobile-menu {
+  position: fixed; top: 64px; left: 0; right: 0; bottom: 0; z-index: 997;
+  background: rgba(8,8,15,0.98);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  padding: 28px 28px 40px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; visibility: hidden; transform: translateY(-10px);
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(.22,1,.36,1), visibility 0.28s;
+  pointer-events: none;
+}
+#mobile-menu.open {
+  opacity: 1; visibility: visible; transform: translateY(0); pointer-events: all;
+}
+.mob-link {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px; font-weight: 700; color: var(--text2);
+  padding: 18px 0; display: block;
+  border-bottom: 1px solid var(--border); transition: color 0.2s;
+}
+.mob-link:hover { color: var(--text); }
+.mob-cta {
+  display: block; text-align: center;
+  background: #fff; color: #08080f;
+  padding: 16px; border-radius: 12px;
+  font-size: 16px; font-weight: 700; margin-top: 28px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.mob-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,255,255,0.15); }
+
+/* ─── HERO ──────────────────────────────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  padding: 120px 24px 80px;
+  display: flex; align-items: center;
+  position: relative; overflow: hidden;
+}
+.hero-glow {
+  position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
+  width: 900px; height: 600px;
+  background: radial-gradient(ellipse at center, rgba(124,92,252,0.22) 0%, rgba(45,212,191,0.1) 40%, transparent 70%);
+  pointer-events: none;
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+}
+.hero-inner {
+  max-width: 1160px; margin: 0 auto; width: 100%;
+  display: grid; grid-template-columns: 1fr 1fr;
+  align-items: center; gap: 64px;
+}
+.hero-left { position: relative; z-index: 1; }
+.hero-tag { margin-bottom: 20px; }
+.hero-headline {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(52px, 7vw, 88px);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
+}
+.hero-headline .line2 {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 18px; line-height: 1.6;
+  color: var(--text2); max-width: 440px;
+  margin-bottom: 36px; font-weight: 400;
+}
+.hero-btns {
+  display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 32px;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; color: #08080f;
+  padding: 14px 28px; border-radius: 100px;
+  font-size: 15px; font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255,255,255,0.22); }
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent;
+  border: 1.5px solid var(--border2);
+  color: var(--text);
+  padding: 14px 28px; border-radius: 100px;
+  font-size: 15px; font-weight: 600;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-outline:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); }
+.hero-rating {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; color: var(--text2);
+}
+.stars { color: #f5a623; letter-spacing: 2px; }
+.rating-divider { width: 1px; height: 16px; background: var(--border2); }
+
+/* ─── iPhone Mockup ─────────────────────────────────────────────────── */
+.hero-right {
+  display: flex; justify-content: center; align-items: center;
+  position: relative;
+}
+.phone-glow {
+  position: absolute; width: 340px; height: 340px;
+  background: radial-gradient(circle, rgba(124,92,252,0.4) 0%, rgba(45,212,191,0.2) 50%, transparent 70%);
+  border-radius: 50%; filter: blur(40px);
+  animation: float-glow 5s ease-in-out infinite;
+}
+@keyframes float-glow {
+  0%, 100% { transform: translateY(0px) scale(1); opacity: 0.8; }
+  50% { transform: translateY(-16px) scale(1.05); opacity: 1; }
+}
+.iphone {
+  position: relative; z-index: 1;
+  width: 260px; height: 536px;
+  background: #141420;
+  border-radius: 48px;
+  border: 2px solid rgba(255,255,255,0.12);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.1);
+  overflow: hidden;
+  animation: float 5s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-20px) rotate(-2deg); }
+}
+.iphone-notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 90px; height: 28px;
+  background: #08080f;
+  border-radius: 0 0 18px 18px;
+  z-index: 10;
+}
+.iphone-screen {
+  width: 100%; height: 100%;
+  padding: 40px 16px 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  background: linear-gradient(180deg, #0f0f1e 0%, #08080f 100%);
+}
+.phone-status {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--text3); padding: 0 4px;
+}
+.phone-header {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 800; color: #fff;
+  margin-bottom: 2px;
+}
+.phone-sub { font-size: 10px; color: var(--text3); }
+.score-ring-wrap {
+  display: flex; justify-content: center; align-items: center;
+  padding: 8px 0;
+}
+.score-ring {
+  width: 100px; height: 100px; position: relative;
+}
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 8; }
+.score-ring-fill {
+  fill: none; stroke: url(#ringGrad); stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 283;
+  stroke-dashoffset: 60;
+  animation: ring-fill 2s ease-out forwards;
+}
+@keyframes ring-fill {
+  from { stroke-dashoffset: 283; }
+  to { stroke-dashoffset: 60; }
+}
+.score-label {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.score-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px; font-weight: 800;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.score-text { font-size: 8px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.phone-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+}
+.phone-stat {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px; padding: 8px 10px;
+}
+.phone-stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 700;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.phone-stat-label { font-size: 9px; color: var(--text3); font-weight: 500; }
+.phone-apps {
+  display: flex; gap: 6px; margin-top: 4px;
+}
+.phone-app {
+  flex: 1; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px; padding: 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.phone-app-icon { font-size: 16px; }
+.phone-app-name { font-size: 7px; color: var(--text3); font-weight: 600; }
+.phone-app-blocked {
+  font-size: 7px; color: #ff6b6b; font-weight: 700;
+  background: rgba(255,107,107,0.12); border-radius: 4px; padding: 1px 4px;
+}
+.phone-streak {
+  background: linear-gradient(135deg, rgba(124,92,252,0.15), rgba(45,212,191,0.1));
+  border: 1px solid rgba(124,92,252,0.2);
+  border-radius: 12px; padding: 8px 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.phone-streak-icon { font-size: 16px; }
+.phone-streak-text { font-size: 10px; font-weight: 700; }
+.phone-streak-sub { font-size: 8px; color: var(--text3); }
+
+/* ─── SOCIAL PROOF BAR ──────────────────────────────────────────────── */
+#social-proof {
+  padding: 32px 24px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.01);
+}
+.social-proof-inner {
+  max-width: 1160px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center; gap: 48px;
+  flex-wrap: wrap;
+}
+.sp-avatars {
+  display: flex; align-items: center;
+}
+.sp-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: #fff;
+  margin-left: -10px;
+}
+.sp-avatar:first-child { margin-left: 0; }
+.sp-text { font-size: 15px; font-weight: 600; }
+.sp-text span { color: var(--violet2); }
+.sp-divider { width: 1px; height: 32px; background: var(--border2); }
+.sp-stat { text-align: center; }
+.sp-stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 800;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.sp-stat-label { font-size: 12px; color: var(--text3); font-weight: 500; }
+
+/* ─── SECTIONS SHARED ───────────────────────────────────────────────── */
+section { padding: 100px 24px; }
+.section-tag { margin-bottom: 16px; }
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.1; margin-bottom: 16px;
+}
+.section-sub {
+  font-size: 17px; color: var(--text2); line-height: 1.6;
+  max-width: 480px; margin: 0 auto;
+}
+.section-header { text-align: center; margin-bottom: 64px; }
+
+/* ─── HOW IT WORKS ──────────────────────────────────────────────────── */
+#how-it-works { background: var(--bg2); }
+.steps {
+  max-width: 960px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 24px; position: relative;
+}
+.steps::before {
+  content: '';
+  position: absolute; top: 56px; left: calc(16.67% + 24px); right: calc(16.67% + 24px);
+  height: 2px;
+  background: linear-gradient(90deg, var(--violet), var(--teal));
+  opacity: 0.3;
+}
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px; padding: 32px 24px;
+  text-align: center;
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+.step-card:hover {
+  border-color: rgba(124,92,252,0.4);
+  box-shadow: 0 0 40px rgba(124,92,252,0.12);
+  transform: translateY(-4px);
+}
+.step-num {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--grad);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 800;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 24px rgba(124,92,252,0.4);
+}
+.step-icon { font-size: 36px; margin-bottom: 14px; }
+.step-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 700;
+  margin-bottom: 10px;
+}
+.step-desc { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+/* ─── FEATURES ──────────────────────────────────────────────────────── */
+#features { background: var(--bg); }
+.features-grid {
+  max-width: 1060px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px; padding: 32px 28px;
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  cursor: default;
+}
+.feature-card:hover {
+  border-color: rgba(124,92,252,0.5);
+  box-shadow: 0 0 50px rgba(124,92,252,0.14), inset 0 0 30px rgba(124,92,252,0.03);
+  transform: translateY(-4px);
+}
+.feature-icon {
+  font-size: 36px; margin-bottom: 16px;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+}
+.feature-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 8px;
+}
+.feature-desc { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+/* ─── FOCUS MODES ───────────────────────────────────────────────────── */
+#focus-modes { background: var(--bg2); }
+.modes-grid {
+  max-width: 1060px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.mode-card {
+  background: var(--surface);
+  border-radius: 24px; padding: 28px 20px;
+  text-align: center; position: relative; overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.mode-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--card-grad);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.mode-card:hover { transform: translateY(-6px); }
+.mode-card.pomodoro { --card-grad: linear-gradient(135deg, #ff6b6b, #ff9f7a); }
+.mode-card.deepwork { --card-grad: linear-gradient(135deg, #7c5cfc, #9b7ffe); }
+.mode-card.fiftytwo { --card-grad: linear-gradient(135deg, #2dd4bf, #5eead4); }
+.mode-card.sos { --card-grad: linear-gradient(135deg, #ff4e4e, #c0392b); }
+.mode-card.sos:hover { box-shadow: 0 20px 60px rgba(255,78,78,0.2); }
+.mode-card.pomodoro:hover { box-shadow: 0 20px 60px rgba(255,107,107,0.2); }
+.mode-card.deepwork:hover { box-shadow: 0 20px 60px rgba(124,92,252,0.2); }
+.mode-card.fiftytwo:hover { box-shadow: 0 20px 60px rgba(45,212,191,0.2); }
+.mode-badge {
+  display: inline-block; border-radius: 100px; padding: 4px 12px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.pomodoro .mode-badge { background: rgba(255,107,107,0.15); color: #ff9f7a; }
+.deepwork .mode-badge { background: rgba(124,92,252,0.15); color: #9b7ffe; }
+.fiftytwo .mode-badge { background: rgba(45,212,191,0.15); color: #5eead4; }
+.sos .mode-badge { background: rgba(255,78,78,0.15); color: #ff6b6b; }
+.mode-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+.mode-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px; font-weight: 700; margin-bottom: 8px;
+}
+.mode-time { font-size: 13px; color: var(--text2); margin-bottom: 8px; font-weight: 600; }
+.mode-desc { font-size: 12px; color: var(--text3); line-height: 1.5; }
+
+/* ─── STATS ─────────────────────────────────────────────────────────── */
+#stats { background: var(--bg); }
+.stats-grid {
+  max-width: 900px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px; padding: 32px 20px;
+  text-align: center;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.stat-card:hover { border-color: rgba(124,92,252,0.3); transform: translateY(-3px); }
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 3.5vw, 40px); font-weight: 800;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.1; margin-bottom: 6px;
+}
+.stat-label { font-size: 13px; color: var(--text3); font-weight: 500; }
+
+/* ─── TESTIMONIALS ──────────────────────────────────────────────────── */
+#testimonials { background: var(--bg2); overflow: hidden; }
+.testimonials-track {
+  max-width: 1060px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.review-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px; padding: 28px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.review-card:hover { border-color: rgba(124,92,252,0.3); transform: translateY(-4px); }
+.review-stars { color: #f5a623; font-size: 14px; letter-spacing: 2px; margin-bottom: 14px; }
+.review-text {
+  font-size: 15px; line-height: 1.65; color: var(--text2);
+  margin-bottom: 20px; font-style: italic;
+}
+.review-text::before { content: '"'; color: var(--violet2); font-style: normal; font-size: 20px; }
+.review-text::after { content: '"'; color: var(--violet2); font-style: normal; font-size: 20px; }
+.review-author { display: flex; align-items: center; gap: 12px; }
+.review-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px; color: #fff;
+  flex-shrink: 0;
+}
+.review-name { font-size: 14px; font-weight: 700; }
+.review-handle { font-size: 12px; color: var(--text3); }
+
+/* ─── FINAL CTA ─────────────────────────────────────────────────────── */
+#final-cta {
+  background: var(--bg);
+  padding: 120px 24px;
+  text-align: center; position: relative; overflow: hidden;
+}
+.cta-glow {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 700px; height: 500px;
+  background: radial-gradient(ellipse at center, rgba(124,92,252,0.25) 0%, rgba(45,212,191,0.1) 40%, transparent 70%);
+  pointer-events: none;
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+.cta-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.05; margin-bottom: 20px;
+  position: relative; z-index: 1;
+}
+.cta-sub {
+  font-size: 18px; color: var(--text2); margin-bottom: 40px;
+  position: relative; z-index: 1;
+}
+.cta-btn-wrap { position: relative; z-index: 1; }
+.btn-appstore {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #fff; color: #08080f;
+  padding: 16px 36px; border-radius: 100px;
+  font-size: 16px; font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 24px rgba(255,255,255,0.12);
+}
+.btn-appstore:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 16px 48px rgba(255,255,255,0.2); }
+.btn-appstore svg { width: 20px; height: 20px; fill: #08080f; }
+.cta-note {
+  margin-top: 20px; font-size: 13px; color: var(--text3);
+  position: relative; z-index: 1;
+}
+
+/* ─── FOOTER ────────────────────────────────────────────────────────── */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 64px 32px 0;
+}
+.footer-wrap { max-width: 1160px; margin: 0 auto; }
+.footer-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 32px; flex-wrap: wrap;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+}
+.footer-brand { display: flex; flex-direction: column; gap: 8px; }
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 800;
+  display: flex; align-items: center; gap: 7px;
+}
+.footer-tagline { font-size: 13px; color: var(--text3); }
+.footer-store-badges { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.footer-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #000; color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 10px 18px; border-radius: 12px;
+  font-family: 'Manrope', sans-serif;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.footer-badge:hover {
+  transform: scale(1.04) translateY(-1px);
+  box-shadow: 0 8px 28px rgba(124,92,252,0.3);
+  border-color: rgba(255,255,255,0.38);
+}
+.footer-badge-text { display: flex; flex-direction: column; }
+.footer-badge-label {
+  font-size: 9px; font-weight: 500; opacity: 0.65;
+  text-transform: uppercase; letter-spacing: 0.05em; line-height: 1;
+}
+.footer-badge-name { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.footer-cols {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 40px; padding: 48px 0;
+  border-bottom: 1px solid var(--border);
+}
+.footer-col-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--violet2);
+  margin-bottom: 16px;
+}
+.footer-col-links { display: flex; flex-direction: column; gap: 10px; }
+.footer-col-links a {
+  font-size: 13.5px; color: var(--text2);
+  transition: color 0.2s; cursor: pointer;
+}
+.footer-col-links a:hover { color: #fff; }
+.footer-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 0; gap: 20px; flex-wrap: wrap;
+}
+.footer-copy { font-size: 12px; color: var(--text3); }
+.footer-made { font-size: 12px; color: var(--text3); }
+.footer-socials { display: flex; align-items: center; gap: 10px; }
+.social-link {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.social-link svg { width: 16px; height: 16px; fill: rgba(255,255,255,0.45); transition: fill 0.25s; }
+.social-link:hover {
+  border-color: rgba(124,92,252,0.6);
+  box-shadow: 0 0 16px rgba(124,92,252,0.4);
+  transform: translateY(-2px);
+}
+.social-link:hover svg { fill: #fff; }
+
+/* ─── STORE BADGES ──────────────────────────────────────────────────── */
+.store-badges {
+  display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap; margin-top: 20px; margin-bottom: 8px;
+}
+.badge-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #000; color: #fff;
+  border: 1.5px solid rgba(255,255,255,0.18);
+  padding: 11px 20px; border-radius: 14px;
+  font-family: 'Manrope', sans-serif;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  text-decoration: none;
+}
+.badge-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+  border-color: rgba(255,255,255,0.35);
+}
+.badge-btn svg { width: 22px; height: 22px; fill: #fff; flex-shrink: 0; }
+.badge-text { display: flex; flex-direction: column; }
+.badge-label { font-size: 9px; font-weight: 500; opacity: 0.7; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; }
+.badge-store { font-size: 14px; font-weight: 700; line-height: 1.3; }
+
+/* ─── SUPPORT SECTION ───────────────────────────────────────────────── */
+#support {
+  display: none;
+  background: var(--bg);
+  min-height: 100vh;
+  padding: 100px 24px 80px;
+  position: relative;
+}
+#support.active { display: block; }
+.support-close {
+  position: absolute; top: 80px; right: 24px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px; color: var(--text2);
+  transition: background 0.2s, border-color 0.2s;
+  z-index: 10;
+}
+.support-close:hover { background: var(--surface2); border-color: var(--border2); }
+.support-container { max-width: 760px; margin: 0 auto; }
+
+/* Support hero */
+.support-hero { text-align: center; margin-bottom: 72px; }
+.support-hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 5vw, 58px); font-weight: 800;
+  letter-spacing: -0.02em; margin-bottom: 16px; line-height: 1.1;
+}
+.support-hero p { font-size: 17px; color: var(--text2); margin-bottom: 24px; }
+.support-email-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(124,92,252,0.1);
+  border: 1px solid rgba(124,92,252,0.3);
+  color: var(--violet2); border-radius: 100px;
+  padding: 10px 22px; font-size: 15px; font-weight: 600;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.support-email-link:hover {
+  background: rgba(124,92,252,0.18);
+  box-shadow: 0 0 20px rgba(124,92,252,0.2);
+}
+
+/* FAQ */
+.faq-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px; font-weight: 800; margin-bottom: 24px;
+}
+.faq-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 64px; }
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+  transition: border-color 0.25s;
+}
+.faq-item.open { border-color: rgba(124,92,252,0.4); }
+.faq-q {
+  width: 100%; background: none; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 22px; gap: 16px; text-align: left;
+  color: var(--text);
+}
+.faq-q-text { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.faq-chevron {
+  width: 24px; height: 24px; flex-shrink: 0;
+  border-radius: 50%; background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--text3);
+  transition: transform 0.3s, background 0.2s;
+}
+.faq-item.open .faq-chevron { transform: rotate(180deg); background: rgba(124,92,252,0.2); color: var(--violet2); }
+.faq-a {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.35s cubic-bezier(.22,1,.36,1), padding 0.3s;
+  padding: 0 22px;
+}
+.faq-a-inner { padding-bottom: 18px; font-size: 14px; color: var(--text2); line-height: 1.7; }
+.faq-item.open .faq-a { max-height: 200px; }
+
+/* Contact card */
+.support-contact {
+  background: linear-gradient(135deg, rgba(124,92,252,0.1), rgba(45,212,191,0.07));
+  border: 1px solid rgba(124,92,252,0.2);
+  border-radius: 24px; padding: 36px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; flex-wrap: wrap;
+  margin-bottom: 64px;
+}
+.support-contact-text h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 800; margin-bottom: 6px;
+}
+.support-contact-text p { font-size: 14px; color: var(--text2); }
+.btn-support-email {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--grad); color: #fff;
+  padding: 13px 26px; border-radius: 100px;
+  font-size: 14px; font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-support-email:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(124,92,252,0.4); }
+
+/* Support download */
+.support-download { text-align: center; }
+.support-download h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px; font-weight: 800; margin-bottom: 8px;
+}
+.support-download p { font-size: 14px; color: var(--text2); margin-bottom: 28px; }
+.support-badges { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.support-rating { font-size: 14px; color: var(--text3); }
+.support-rating span { color: #f5a623; }
+
+/* ─── PRICING ───────────────────────────────────────────────────────── */
+#pricing { background: var(--bg2); }
+.pricing-toggle-wrap { display: flex; justify-content: center; margin-bottom: 56px; }
+.pricing-toggle {
+  display: inline-flex; align-items: center;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 100px; padding: 4px; gap: 0; position: relative;
+}
+.pricing-toggle-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text3); font-family: 'Manrope', sans-serif;
+  font-size: 13.5px; font-weight: 600;
+  padding: 9px 24px; border-radius: 100px;
+  transition: color 0.25s; position: relative; z-index: 1;
+  white-space: nowrap;
+}
+.pricing-toggle-btn.active { color: #fff; }
+.pricing-toggle-indicator {
+  position: absolute; top: 4px; bottom: 4px;
+  background: var(--violet); border-radius: 100px;
+  transition: left 0.3s cubic-bezier(.22,1,.36,1), width 0.3s cubic-bezier(.22,1,.36,1);
+  box-shadow: 0 4px 16px rgba(124,92,252,0.45);
+  pointer-events: none;
+}
+.pricing-grid {
+  max-width: 1020px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; align-items: start;
+}
+.pricing-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 28px; padding: 32px 28px;
+  position: relative; transition: transform 0.3s, box-shadow 0.3s, opacity 0.3s;
+}
+.pricing-card:hover { transform: translateY(-5px); }
+.pricing-card.popular {
+  border-color: rgba(124,92,252,0.55);
+  box-shadow: 0 0 60px rgba(124,92,252,0.2), inset 0 0 0 1px rgba(124,92,252,0.15);
+}
+.popular-label {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  background: var(--grad); color: #fff;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 4px 18px; border-radius: 100px; white-space: nowrap;
+}
+.pricing-badge {
+  display: inline-block; border-radius: 100px; padding: 3px 11px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.03em; margin-bottom: 14px;
+}
+.pricing-badge.save { background: rgba(124,92,252,0.14); color: var(--violet2); }
+.pricing-badge.best { background: rgba(45,212,191,0.12); color: var(--teal2); }
+.pricing-plan-name {
+  font-family: 'Syne', sans-serif; font-size: 21px; font-weight: 800; margin-bottom: 8px;
+}
+.pricing-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
+.pricing-amount {
+  font-family: 'Syne', sans-serif; font-size: 46px; font-weight: 800; line-height: 1;
+  background: var(--grad); -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; background-clip: text;
+}
+.pricing-period { font-size: 14px; color: var(--text3); font-weight: 500; }
+.pricing-billing { font-size: 12px; color: var(--text3); margin-bottom: 24px; }
+.pricing-divider { height: 1px; background: var(--border); margin-bottom: 24px; }
+.pricing-features {
+  list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 28px;
+}
+.pricing-features li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13.5px; color: var(--text2); line-height: 1.4;
+}
+.pf-check { color: var(--teal); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.pricing-cta {
+  display: block; width: 100%; text-align: center;
+  padding: 14px 24px; border-radius: 14px;
+  font-size: 15px; font-weight: 700; color: #fff;
+  background: var(--grad); border: none; cursor: pointer;
+  font-family: 'Manrope', sans-serif;
+  transition: transform 0.2s, box-shadow 0.2s; text-decoration: none;
+}
+.pricing-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(124,92,252,0.4); }
+.pricing-cta.outline {
+  background: transparent; border: 1.5px solid var(--border2); color: var(--text2);
+}
+.pricing-cta.outline:hover { border-color: var(--violet); color: #fff; box-shadow: none; }
+
+/* ─── WHY SCROLLOUT ─────────────────────────────────────────────────── */
+#why-scrollout { background: var(--bg); }
+.why-grid {
+  max-width: 1060px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+}
+.why-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 32px 28px;
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+.why-card:hover {
+  border-color: rgba(124,92,252,0.4);
+  box-shadow: 0 0 50px rgba(124,92,252,0.1);
+  transform: translateY(-3px);
+}
+.why-icon { font-size: 34px; margin-bottom: 14px; display: block; }
+.why-title {
+  font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 8px;
+}
+.why-desc { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 20px; }
+.why-comparison { display: flex; flex-direction: column; gap: 10px; }
+.why-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,0.025); border-radius: 10px; padding: 10px 14px; gap: 16px;
+}
+.why-row-label { font-size: 13px; color: var(--text2); font-weight: 500; flex: 1; }
+.why-badges { display: flex; gap: 8px; flex-shrink: 0; }
+.why-yes {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(45,212,191,0.1); border: 1px solid rgba(45,212,191,0.25);
+  color: var(--teal2); border-radius: 100px; padding: 3px 11px;
+  font-size: 11px; font-weight: 700;
+}
+.why-no {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(255,80,80,0.07); border: 1px solid rgba(255,80,80,0.18);
+  color: rgba(255,110,110,0.65); border-radius: 100px; padding: 3px 11px;
+  font-size: 11px; font-weight: 700;
+}
+
+/* ─── RESPONSIVE ────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .modes-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .pricing-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+  .why-grid { grid-template-columns: 1fr; }
+  .footer-cols { grid-template-columns: repeat(2, 1fr); gap: 28px; }
+}
+
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+  .nav-mobile-cta { display: none; }
+  .nav-hamburger { display: flex; }
+  #hero { padding: 100px 20px 60px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+  .hero-right { order: -1; }
+  .iphone { width: 220px; height: 452px; }
+  .steps { grid-template-columns: 1fr; }
+  .steps::before { display: none; }
+  .features-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .testimonials-track { grid-template-columns: 1fr; }
+  .social-proof-inner { gap: 24px; }
+  .sp-divider { display: none; }
+  .footer-top { flex-direction: column; }
+  .footer-bottom { flex-direction: column; align-items: center; text-align: center; }
+}
+
+@media (max-width: 480px) {
+  .hero-headline { font-size: 44px; }
+  .hero-btns { flex-direction: column; align-items: flex-start; }
+  .features-grid { grid-template-columns: 1fr; }
+  .modes-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .iphone { width: 200px; height: 412px; }
+  .footer-cols { grid-template-columns: 1fr 1fr; }
+}
+
+/* ─── MAIN PAGE FAQ ─────────────────────────────────────────────────── */
+#main-faq { background: var(--bg); }
+#main-faq .faq-list { max-width: 760px; margin: 0 auto; margin-bottom: 0; }
+#main-faq .faq-item.open .faq-a { max-height: 300px; }
+
+/* ─── ADDICTION GUIDE ───────────────────────────────────────────────── */
+#addiction-guide { background: var(--bg2); }
+.guide-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 24px; margin-bottom: 48px;
+}
+.guide-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 32px;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  transition: border-color 0.3s, transform 0.3s; position: relative; overflow: hidden;
+}
+.guide-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--grad); opacity: 0; transition: opacity 0.3s;
+}
+.guide-card:hover { border-color: rgba(124,92,252,0.35); transform: translateY(-4px); }
+.guide-card:hover::before { opacity: 1; }
+.guide-card-icon { font-size: 36px; margin-bottom: 20px; }
+.guide-card-title {
+  font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+  color: #fff; margin-bottom: 12px;
+}
+.guide-card-body { font-size: 14.5px; line-height: 1.75; color: var(--text2); margin-bottom: 20px; }
+.guide-tag-badge {
+  display: inline-flex; align-items: center;
+  background: var(--grad); border-radius: 100px; padding: 4px 14px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fff;
+}
+.guide-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--grad); color: #fff;
+  padding: 16px 36px; border-radius: 14px; font-size: 15px; font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.guide-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(124,92,252,0.35); }
+
+/* ─── INFLUENCERS MARQUEE ───────────────────────────────────────────── */
+#influencers { padding: 100px 0; background: var(--bg2); overflow: hidden; }
+#influencers .influencers-header { text-align: center; margin-bottom: 56px; padding: 0 24px; }
+.marquee-wrapper { overflow: hidden; position: relative; }
+.marquee-wrapper::before,
+.marquee-wrapper::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 120px; z-index: 2; pointer-events: none;
+}
+.marquee-wrapper::before { left: 0; background: linear-gradient(to right, var(--bg2), transparent); }
+.marquee-wrapper::after  { right: 0; background: linear-gradient(to left,  var(--bg2), transparent); }
+.marquee-track {
+  display: flex; gap: 16px; width: max-content;
+  animation: marquee-left 40s linear infinite; padding: 8px 0;
+}
+.marquee-track.reverse { animation: marquee-right 35s linear infinite; margin-top: 0; }
+.marquee-track:hover,
+.marquee-track.reverse:hover { animation-play-state: paused; }
+@keyframes marquee-left  { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+@keyframes marquee-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.inf-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 22px; width: 300px; flex-shrink: 0;
+  transition: border-color 0.25s;
+}
+.inf-card:hover { border-color: rgba(124,92,252,0.35); }
+.inf-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.inf-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.inf-meta { flex: 1; min-width: 0; }
+.inf-name { font-size: 14px; font-weight: 700; color: #fff; }
+.inf-followers { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.inf-platform { width: 16px; height: 16px; flex-shrink: 0; fill: var(--text3); }
+.inf-quote { font-size: 13.5px; line-height: 1.65; color: var(--text2); }
+@media (max-width: 768px) {
+  .guide-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ──────────────────────────────────────────────────────── -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="nav-logo syne"><span>⏱</span> ScrollOut</div>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#stats">About</a></li>
+      <li><a href="#" id="nav-support-link">Support</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="#final-cta" class="nav-cta">Try Free</a>
+      <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu">
+        <span class="hamburger-icon">
+          <span></span><span></span><span></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── MOBILE MENU ──────────────────────────────────────────────────── -->
+<div id="mobile-menu" aria-hidden="true">
+  <a class="mob-link" href="#hero">Home</a>
+  <a class="mob-link" href="#features">Features</a>
+  <a class="mob-link" href="#pricing">Pricing</a>
+  <a class="mob-link" href="#stats">About</a>
+  <a class="mob-link" href="#" id="mob-support-link">Support</a>
+  <a class="mob-cta" href="#final-cta">Try Free →</a>
+</div>
+
+<!-- ─── SUPPORT PAGE ─────────────────────────────────────────────────── -->
+<section id="support">
+  <button class="support-close" id="support-close-btn" aria-label="Close support">✕</button>
+  <div class="support-container">
+
+    <div class="support-hero">
+      <h1>We're here to help 👋</h1>
+      <p>Can't find what you're looking for? Reach out and we'll get back to you within 24 hours.</p>
+      <a href="mailto:support@scrollout.app" class="support-email-link">✉️ &nbsp;support@scrollout.app</a>
+    </div>
+
+    <h2 class="faq-title">Frequently Asked Questions</h2>
+    <div class="faq-list">
+
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-q-text">How does app blocking work?</span><span class="faq-chevron">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">ScrollOut uses Apple's Screen Time API (Family Controls) to block apps at the system level. Blocked apps show a Screen Time restriction screen instead of opening. The block is enforced by iOS itself — ScrollOut can't be bypassed by deleting the app.</div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-q-text">Can I cancel a focus session early?</span><span class="faq-chevron">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">For Pomodoro, Deep Work, and 52/17 sessions, yes — you can cancel at any time. SOS Mode is the exception: once activated, it cannot be cancelled until the timer expires. That's the point.</div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-q-text">Does ScrollOut require a subscription?</span><span class="faq-chevron">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">ScrollOut is free to download with a generous free tier. A Pro subscription unlocks advanced features like custom schedules, detailed analytics, Live Activity, and unlimited SOS sessions. You can start for free — no credit card required.</div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-q-text">Why does ScrollOut need Screen Time permission?</span><span class="faq-chevron">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">App blocking on iOS requires Apple's Family Controls framework, which is the official API for Screen Time. Without this permission, ScrollOut cannot block apps. Your usage data stays on-device and is never shared with third parties.</div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-q-text">Is ScrollOut available on Android?</span><span class="faq-chevron">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">ScrollOut is currently iOS-only. An Android version is on our roadmap. Follow us on Instagram @scrollout to be the first to know when it launches.</div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-q-text">What happens to my data if I delete the app?</span><span class="faq-chevron">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">All locally stored data (stats, streaks, sessions) is removed when you delete the app. If you're signed in, your account data is stored securely in the cloud and can be restored if you reinstall. You can request full data deletion by emailing support@scrollout.app.</div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-q-text">My blocks aren't working. What should I do?</span><span class="faq-chevron">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">First, make sure Screen Time permission is granted in Settings → Screen Time → ScrollOut. If blocks still aren't working, try restarting the app. If the issue persists, contact us at support@scrollout.app with your iOS version and device model.</div></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span class="faq-q-text">How do I cancel my Pro subscription?</span><span class="faq-chevron">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Subscriptions are managed through the App Store. Go to Settings → [Your Name] → Subscriptions → ScrollOut → Cancel Subscription. You'll keep Pro access until the end of your current billing period.</div></div>
+      </div>
+
+    </div>
+
+    <div class="support-contact">
+      <div class="support-contact-text">
+        <h3>Still need help?</h3>
+        <p>Our support team usually replies within 24 hours, Monday to Friday.</p>
+      </div>
+      <a href="mailto:support@scrollout.app" class="btn-support-email">✉️ &nbsp;Email Support</a>
+    </div>
+
+    <div class="support-download">
+      <h3>Get the latest version</h3>
+      <p>Keep ScrollOut updated for the best performance and newest features.</p>
+      <div class="support-badges">
+        <a href="#" class="badge-btn">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          <div class="badge-text">
+            <span class="badge-label">Download on the</span>
+            <span class="badge-store">App Store</span>
+          </div>
+        </a>
+        <a href="#" class="badge-btn">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3.18 23.76a1.04 1.04 0 0 1-.52-.14 1.1 1.1 0 0 1-.54-.97V1.35C2.12.9 2.37.53 2.76.27L13.9 11.41 3.18 23.76zm17.54-9.2L17.5 12.9l-3.44-3.44L17.5 6l3.22 1.84a1.49 1.49 0 0 1 .83 1.34v.04a1.49 1.49 0 0 1-.83 1.34zM4.14.01 14.97 10.3 4.14.01zM4.14 22.95l10.83-10.29L4.14 22.95z"/></svg>
+          <div class="badge-text">
+            <span class="badge-label">Get it on</span>
+            <span class="badge-store">Google Play</span>
+          </div>
+        </a>
+      </div>
+      <div class="support-rating"><span>★★★★★</span> 4.9 · 12,000+ ratings on the App Store</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── HERO ─────────────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-tag fade-up">
+        <span class="tag">🏆 #1 Screen Time App for iOS</span>
+      </div>
+      <h1 class="hero-headline syne fade-up d1">
+        Scroll less.<br>
+        <span class="line2">Live more.</span>
+      </h1>
+      <p class="hero-sub fade-up d2">Block distracting apps. Build focus habits. Reclaim your time — one session at a time.</p>
+      <div class="hero-btns fade-up d3">
+        <a href="#final-cta" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#08080f"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          Download on App Store
+        </a>
+        <a href="#how-it-works" class="btn-outline">
+          <span>▶</span> How it works
+        </a>
+      </div>
+      <div class="hero-rating fade-up d4">
+        <span class="stars">★★★★★</span>
+        <strong>4.9</strong>
+        <div class="rating-divider"></div>
+        <span>12,000+ ratings on the App Store</span>
+      </div>
+      <div class="store-badges fade-up d5">
+        <a href="#" class="badge-btn">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          <div class="badge-text">
+            <span class="badge-label">Download on the</span>
+            <span class="badge-store">App Store</span>
+          </div>
+        </a>
+        <a href="#" class="badge-btn">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3.18 23.76a1.04 1.04 0 0 1-.52-.14 1.1 1.1 0 0 1-.54-.97V1.35C2.12.9 2.37.53 2.76.27L13.9 11.41 3.18 23.76zm17.54-9.2L17.5 12.9l-3.44-3.44L17.5 6l3.22 1.84a1.49 1.49 0 0 1 .83 1.34v.04a1.49 1.49 0 0 1-.83 1.34zM4.14.01 14.97 10.3 4.14.01zM4.14 22.95l10.83-10.29L4.14 22.95z"/></svg>
+          <div class="badge-text">
+            <span class="badge-label">Get it on</span>
+            <span class="badge-store">Google Play</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-right fade-up d2">
+      <div class="phone-glow"></div>
+      <div class="iphone">
+        <div class="iphone-notch"></div>
+        <div class="iphone-screen">
+          <div class="phone-status">
+            <span>9:41</span>
+            <span>● ● ●</span>
+          </div>
+          <div>
+            <div class="phone-header">Focus Score</div>
+            <div class="phone-sub">Today · Monday</div>
+          </div>
+          <div class="score-ring-wrap">
+            <div class="score-ring">
+              <svg viewBox="0 0 100 100" width="100" height="100">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#7c5cfc"/>
+                    <stop offset="100%" style="stop-color:#2dd4bf"/>
+                  </linearGradient>
+                </defs>
+                <circle class="score-ring-bg" cx="50" cy="50" r="45"/>
+                <circle class="score-ring-fill" cx="50" cy="50" r="45"/>
+              </svg>
+              <div class="score-label">
+                <span class="score-num">78</span>
+                <span class="score-text">Score</span>
+              </div>
+            </div>
+          </div>
+          <div class="phone-stats">
+            <div class="phone-stat">
+              <div class="phone-stat-val">2h 14m</div>
+              <div class="phone-stat-label">Time saved</div>
+            </div>
+            <div class="phone-stat">
+              <div class="phone-stat-val">6🔥</div>
+              <div class="phone-stat-label">Day streak</div>
+            </div>
+            <div class="phone-stat">
+              <div class="phone-stat-val">3</div>
+              <div class="phone-stat-label">Sessions done</div>
+            </div>
+            <div class="phone-stat">
+              <div class="phone-stat-val">94%</div>
+              <div class="phone-stat-label">Goal progress</div>
+            </div>
+          </div>
+          <div class="phone-apps">
+            <div class="phone-app">
+              <div class="phone-app-icon">📸</div>
+              <div class="phone-app-name">Instagram</div>
+              <div class="phone-app-blocked">BLOCKED</div>
+            </div>
+            <div class="phone-app">
+              <div class="phone-app-icon">🎵</div>
+              <div class="phone-app-name">TikTok</div>
+              <div class="phone-app-blocked">BLOCKED</div>
+            </div>
+            <div class="phone-app">
+              <div class="phone-app-icon">▶️</div>
+              <div class="phone-app-name">YouTube</div>
+              <div class="phone-app-blocked">BLOCKED</div>
+            </div>
+          </div>
+          <div class="phone-streak">
+            <div class="phone-streak-icon">🔥</div>
+            <div>
+              <div class="phone-streak-text">6-Day Streak!</div>
+              <div class="phone-streak-sub">Keep going — don't break it</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SOCIAL PROOF BAR ─────────────────────────────────────────────── -->
+<div id="social-proof">
+  <div class="social-proof-inner">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="sp-avatars">
+        <div class="sp-avatar" style="background:#7c5cfc;">M</div>
+        <div class="sp-avatar" style="background:#2dd4bf;">T</div>
+        <div class="sp-avatar" style="background:#ff6b6b;">C</div>
+        <div class="sp-avatar" style="background:#f5a623;">A</div>
+        <div class="sp-avatar" style="background:#5eead4;">J</div>
+      </div>
+      <p class="sp-text">Loved by <span>50,000+</span> users</p>
+    </div>
+    <div class="sp-divider"></div>
+    <div class="sp-stat">
+      <div class="sp-stat-num" data-target="1000000">0</div>
+      <div class="sp-stat-label">Hours saved</div>
+    </div>
+    <div class="sp-divider"></div>
+    <div class="sp-stat">
+      <div class="sp-stat-num" data-target="12000">0</div>
+      <div class="sp-stat-label">App Store reviews</div>
+    </div>
+    <div class="sp-divider"></div>
+    <div class="sp-stat">
+      <div class="sp-stat-num" style="-webkit-text-fill-color:transparent;background:var(--grad);-webkit-background-clip:text;background-clip:text;">4.9 ★</div>
+      <div class="sp-stat-label">Average rating</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── INFLUENCERS ──────────────────────────────────────────────────── -->
+<section id="influencers">
+  <div class="influencers-header">
+    <div class="section-tag fade-up"><span class="tag">Social proof</span></div>
+    <h2 class="section-title fade-up d1">Used by your favorite<br><span class="grad-text">influencers 👀</span></h2>
+    <p class="section-sub fade-up d2">Join thousands of creators reclaiming their focus</p>
+  </div>
+
+  <!-- ROW 1: left → right -->
+  <div class="marquee-wrapper">
+    <div class="marquee-track">
+      <!-- Set 1 -->
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#7c5cfc,#3b82f6)">P</div>
+          <div class="inf-meta">
+            <div class="inf-name">@productivityking</div>
+            <div class="inf-followers">2.1M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"ScrollOut changed how I work. My output literally 3x'd in 2 weeks 🔥"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#ec4899,#a855f7)">T</div>
+          <div class="inf-meta">
+            <div class="inf-name">@techwithtaylor</div>
+            <div class="inf-followers">890K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </div>
+        <div class="inf-quote">"SOS Mode is insane. I actually finish my deep work sessions now."</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)">M</div>
+          <div class="inf-meta">
+            <div class="inf-name">@mindsetcoach</div>
+            <div class="inf-followers">1.4M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"Best screen time app I've ever used. Opal can't compete fr."</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#f97316,#ef4444)">D</div>
+          <div class="inf-meta">
+            <div class="inf-name">@dailygrind</div>
+            <div class="inf-followers">670K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </div>
+        <div class="inf-quote">"Sleep mode + no phone after 10pm = I sleep 1h earlier every night"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#22c55e,#2dd4bf)">F</div>
+          <div class="inf-meta">
+            <div class="inf-name">@focusedaf</div>
+            <div class="inf-followers">920K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"The streak system keeps me accountable. 47 day streak rn 💪"</div>
+      </div>
+      <!-- Set 2 (duplicate for seamless loop) -->
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#7c5cfc,#3b82f6)">P</div>
+          <div class="inf-meta">
+            <div class="inf-name">@productivityking</div>
+            <div class="inf-followers">2.1M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"ScrollOut changed how I work. My output literally 3x'd in 2 weeks 🔥"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#ec4899,#a855f7)">T</div>
+          <div class="inf-meta">
+            <div class="inf-name">@techwithtaylor</div>
+            <div class="inf-followers">890K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </div>
+        <div class="inf-quote">"SOS Mode is insane. I actually finish my deep work sessions now."</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)">M</div>
+          <div class="inf-meta">
+            <div class="inf-name">@mindsetcoach</div>
+            <div class="inf-followers">1.4M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"Best screen time app I've ever used. Opal can't compete fr."</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#f97316,#ef4444)">D</div>
+          <div class="inf-meta">
+            <div class="inf-name">@dailygrind</div>
+            <div class="inf-followers">670K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </div>
+        <div class="inf-quote">"Sleep mode + no phone after 10pm = I sleep 1h earlier every night"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#22c55e,#2dd4bf)">F</div>
+          <div class="inf-meta">
+            <div class="inf-name">@focusedaf</div>
+            <div class="inf-followers">920K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"The streak system keeps me accountable. 47 day streak rn 💪"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: right → left -->
+  <div class="marquee-wrapper" style="margin-top:16px">
+    <div class="marquee-track reverse">
+      <!-- Set 1 -->
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#a855f7,#ec4899)">G</div>
+          <div class="inf-meta">
+            <div class="inf-name">@genzproductive</div>
+            <div class="inf-followers">1.1M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"This app hits different. Downloaded it 3 months ago, never looked back"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#3b82f6,#2dd4bf)">D</div>
+          <div class="inf-meta">
+            <div class="inf-name">@digitaldetox</div>
+            <div class="inf-followers">780K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </div>
+        <div class="inf-quote">"Finally an app that takes screen addiction seriously. 10/10"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#eab308,#f97316)">H</div>
+          <div class="inf-meta">
+            <div class="inf-name">@hustlemode</div>
+            <div class="inf-followers">2.3M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"My productivity coach recommended ScrollOut. Best advice ever received."</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#34d399,#06b6d4)">Z</div>
+          <div class="inf-meta">
+            <div class="inf-name">@zenproductivity</div>
+            <div class="inf-followers">540K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </div>
+        <div class="inf-quote">"The Focus Score gamifies productivity in the best way possible 🎯"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#ef4444,#ec4899)">N</div>
+          <div class="inf-meta">
+            <div class="inf-name">@notifoff</div>
+            <div class="inf-followers">1.6M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"SOS Mode saved my thesis. 4 hours of pure focus, zero distractions."</div>
+      </div>
+      <!-- Set 2 (duplicate for seamless loop) -->
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#a855f7,#ec4899)">G</div>
+          <div class="inf-meta">
+            <div class="inf-name">@genzproductive</div>
+            <div class="inf-followers">1.1M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"This app hits different. Downloaded it 3 months ago, never looked back"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#3b82f6,#2dd4bf)">D</div>
+          <div class="inf-meta">
+            <div class="inf-name">@digitaldetox</div>
+            <div class="inf-followers">780K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </div>
+        <div class="inf-quote">"Finally an app that takes screen addiction seriously. 10/10"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#eab308,#f97316)">H</div>
+          <div class="inf-meta">
+            <div class="inf-name">@hustlemode</div>
+            <div class="inf-followers">2.3M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"My productivity coach recommended ScrollOut. Best advice ever received."</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#34d399,#06b6d4)">Z</div>
+          <div class="inf-meta">
+            <div class="inf-name">@zenproductivity</div>
+            <div class="inf-followers">540K followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </div>
+        <div class="inf-quote">"The Focus Score gamifies productivity in the best way possible 🎯"</div>
+      </div>
+      <div class="inf-card">
+        <div class="inf-header">
+          <div class="inf-avatar" style="background:linear-gradient(135deg,#ef4444,#ec4899)">N</div>
+          <div class="inf-meta">
+            <div class="inf-name">@notifoff</div>
+            <div class="inf-followers">1.6M followers</div>
+          </div>
+          <svg class="inf-platform" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </div>
+        <div class="inf-quote">"SOS Mode saved my thesis. 4 hours of pure focus, zero distractions."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─────────────────────────────────────────────────── -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag fade-up"><span class="tag">Simple by design</span></div>
+      <h2 class="section-title fade-up d1">Up and running<br><span class="grad-text">in 60 seconds</span></h2>
+      <p class="section-sub fade-up d2">Three steps. Zero willpower required.</p>
+    </div>
+    <div class="steps">
+      <div class="step-card fade-up d1">
+        <div class="step-num">1</div>
+        <div class="step-icon">📱</div>
+        <h3 class="step-title">Choose your apps</h3>
+        <p class="step-desc">Pick which apps are stealing your time. Instagram, TikTok, YouTube — block them all with one tap.</p>
+      </div>
+      <div class="step-card fade-up d2">
+        <div class="step-num">2</div>
+        <div class="step-icon">🚀</div>
+        <h3 class="step-title">Start a session</h3>
+        <p class="step-desc">Choose Pomodoro, Deep Work, 52/17, or full SOS lockdown. Your focus session starts instantly.</p>
+      </div>
+      <div class="step-card fade-up d3">
+        <div class="step-num">3</div>
+        <div class="step-icon">📊</div>
+        <h3 class="step-title">Watch time drop</h3>
+        <p class="step-desc">Your Focus Score updates live. Build streaks, hit weekly goals, and watch your screen time collapse.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURES ─────────────────────────────────────────────────────── -->
+<section id="features">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag fade-up"><span class="tag">Everything you need</span></div>
+      <h2 class="section-title fade-up d1">Built to beat<br><span class="grad-text">the algorithm</span></h2>
+      <p class="section-sub fade-up d2">Every feature is designed to make distraction harder than focus.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-up d1">
+        <span class="feature-icon">🚫</span>
+        <h3 class="feature-title">Smart App Blocker</h3>
+        <p class="feature-desc">Block any app instantly. Scheduled blocks, session blocks, or permanent restrictions — you choose.</p>
+      </div>
+      <div class="feature-card fade-up d2">
+        <span class="feature-icon">📊</span>
+        <h3 class="feature-title">Focus Score</h3>
+        <p class="feature-desc">A real-time daily score based on screen time, sessions completed, and habits. Addictively motivating.</p>
+      </div>
+      <div class="feature-card fade-up d3">
+        <span class="feature-icon">🔒</span>
+        <h3 class="feature-title">SOS Mode</h3>
+        <p class="feature-desc">Full lockdown with zero exit. Once started, you can't cancel it. The nuclear option — for when you need it most.</p>
+      </div>
+      <div class="feature-card fade-up d4">
+        <span class="feature-icon">🌙</span>
+        <h3 class="feature-title">Sleep Mode</h3>
+        <p class="feature-desc">Apps auto-block at bedtime. Your phone sleeps when you do. Wake up to a clean slate every morning.</p>
+      </div>
+      <div class="feature-card fade-up d5">
+        <span class="feature-icon">🔥</span>
+        <h3 class="feature-title">Streak System</h3>
+        <p class="feature-desc">Daily streaks keep you accountable. Don't break the chain. Watch weeks and months of consistency build up.</p>
+      </div>
+      <div class="feature-card fade-up d6">
+        <span class="feature-icon">📈</span>
+        <h3 class="feature-title">Progress Charts</h3>
+        <p class="feature-desc">Weekly and monthly stats show exactly where your time goes. Spot patterns. Celebrate wins. Stay honest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRICING ──────────────────────────────────────────────────────── -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag fade-up"><span class="tag">Transparent pricing</span></div>
+      <h2 class="section-title fade-up d1">Simple, transparent<br><span class="grad-text">pricing</span></h2>
+      <p class="section-sub fade-up d2">Start free. Upgrade when you're ready.</p>
+    </div>
+
+    <div class="pricing-toggle-wrap fade-up d3">
+      <div class="pricing-toggle" id="pricing-toggle">
+        <div class="pricing-toggle-indicator" id="toggle-indicator"></div>
+        <button class="pricing-toggle-btn active" data-plan="monthly">Monthly</button>
+        <button class="pricing-toggle-btn" data-plan="annual">Annual</button>
+        <button class="pricing-toggle-btn" data-plan="lifetime">Lifetime</button>
+      </div>
+    </div>
+
+    <div class="pricing-grid">
+
+      <div class="pricing-card fade-up d1" id="card-monthly">
+        <div class="pricing-plan-name">Monthly</div>
+        <div class="pricing-price">
+          <span class="pricing-amount">$9.99</span>
+          <span class="pricing-period">/mo</span>
+        </div>
+        <div class="pricing-billing">Billed monthly</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li><span class="pf-check">✓</span>Smart App Blocker</li>
+          <li><span class="pf-check">✓</span>Focus Score &amp; Analytics</li>
+          <li><span class="pf-check">✓</span>All 4 Focus Modes</li>
+          <li><span class="pf-check">✓</span>Sleep Mode</li>
+          <li><span class="pf-check">✓</span>Streak System</li>
+          <li><span class="pf-check">✓</span>Progress Charts</li>
+        </ul>
+        <a href="#" class="pricing-cta outline">Get Started</a>
+      </div>
+
+      <div class="pricing-card popular fade-up d2" id="card-annual">
+        <div class="popular-label">⭐ Most Popular</div>
+        <div class="pricing-badge save">Save 54%</div>
+        <div class="pricing-plan-name">Annual</div>
+        <div class="pricing-price">
+          <span class="pricing-amount">$54.99</span>
+          <span class="pricing-period">/yr</span>
+        </div>
+        <div class="pricing-billing">Billed annually · $4.58/mo</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li><span class="pf-check">✓</span>Smart App Blocker</li>
+          <li><span class="pf-check">✓</span>Focus Score &amp; Analytics</li>
+          <li><span class="pf-check">✓</span>All 4 Focus Modes</li>
+          <li><span class="pf-check">✓</span>Sleep Mode</li>
+          <li><span class="pf-check">✓</span>Streak System</li>
+          <li><span class="pf-check">✓</span>Progress Charts</li>
+        </ul>
+        <a href="#" class="pricing-cta">Get Started</a>
+      </div>
+
+      <div class="pricing-card fade-up d3" id="card-lifetime">
+        <div class="pricing-badge best">Best Value</div>
+        <div class="pricing-plan-name">Lifetime</div>
+        <div class="pricing-price">
+          <span class="pricing-amount">$189.99</span>
+        </div>
+        <div class="pricing-billing">Pay once, own forever</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li><span class="pf-check">✓</span>Smart App Blocker</li>
+          <li><span class="pf-check">✓</span>Focus Score &amp; Analytics</li>
+          <li><span class="pf-check">✓</span>All 4 Focus Modes</li>
+          <li><span class="pf-check">✓</span>Sleep Mode</li>
+          <li><span class="pf-check">✓</span>Streak System</li>
+          <li><span class="pf-check">✓</span>Progress Charts</li>
+          <li><span class="pf-check">✓</span>Priority Support</li>
+          <li><span class="pf-check">✓</span>All Future Features</li>
+        </ul>
+        <a href="#" class="pricing-cta outline">Get Started</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── FAQ ──────────────────────────────────────────────────────────── -->
+<section id="main-faq">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag fade-up"><span class="tag">FAQ</span></div>
+      <h2 class="section-title fade-up d1">Questions <span class="grad-text">fréquentes</span></h2>
+      <p class="section-sub fade-up d2">Tout ce que vous devez savoir sur ScrollOut</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item fade-up d1">
+        <button class="faq-q">
+          <span class="faq-q-text">ScrollOut est-il gratuit ?</span>
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Oui, ScrollOut est gratuit à télécharger. Les fonctionnalités premium sont disponibles via abonnement mensuel (9,99$), annuel (54,99$) ou lifetime (189,99$).</div></div>
+      </div>
+      <div class="faq-item fade-up d2">
+        <button class="faq-q">
+          <span class="faq-q-text">Comment fonctionne le bloqueur d'apps ?</span>
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">ScrollOut utilise l'API Screen Time d'iOS pour bloquer les apps sélectionnées pendant vos sessions de focus. Aucun accès root requis.</div></div>
+      </div>
+      <div class="faq-item fade-up d3">
+        <button class="faq-q">
+          <span class="faq-q-text">Peut-on annuler le mode SOS ?</span>
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Non. Le mode SOS est un blocage total qui ne peut pas être annulé avant la fin du timer. C'est exactement l'objectif.</div></div>
+      </div>
+      <div class="faq-item fade-up d4">
+        <button class="faq-q">
+          <span class="faq-q-text">L'app fonctionne-t-elle sur Android ?</span>
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">ScrollOut est actuellement iOS uniquement. Une version Android arrive bientôt.</div></div>
+      </div>
+      <div class="faq-item fade-up d5">
+        <button class="faq-q">
+          <span class="faq-q-text">Comment supprimer mon compte ?</span>
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Allez dans Profil → Paramètres → Supprimer le compte, ou envoyez un email à scrolloutapp@gmail.com</div></div>
+      </div>
+      <div class="faq-item fade-up d6">
+        <button class="faq-q">
+          <span class="faq-q-text">Comment fonctionne le Sleep Mode ?</span>
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Configurez votre heure de coucher et de réveil. ScrollOut bloque automatiquement vos apps sélectionnées pendant ces heures.</div></div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q">
+          <span class="faq-q-text">Mes données sont-elles en sécurité ?</span>
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Oui. Vos données sont stockées de façon sécurisée via Supabase (GDPR compliant). Nous ne vendons jamais vos données.</div></div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q">
+          <span class="faq-q-text">Comment contacter le support ?</span>
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Envoyez un email à scrolloutapp@gmail.com. Réponse garantie sous 48h ouvrées.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ADDICTION GUIDE ───────────────────────────────────────────────── -->
+<section id="addiction-guide">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag fade-up"><span class="tag">Éducation</span></div>
+      <h2 class="section-title fade-up d1">📱 Scrolling Addiction <span class="grad-text">Guide</span></h2>
+      <p class="section-sub fade-up d2">Comprendre et surmonter l'addiction au scroll</p>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-card fade-up d1">
+        <div class="guide-card-icon">🧠</div>
+        <h3 class="guide-card-title">Pourquoi vous scrollez sans arrêt</h3>
+        <p class="guide-card-body">Les apps sont conçues pour créer de l'addiction. La dopamine déclenchée par chaque notification, like ou nouveau post crée une boucle de récompense identique à celle des jeux d'argent. En moyenne, nous vérifions notre téléphone 96 fois par jour.</p>
+        <span class="guide-tag-badge">Psychologie</span>
+      </div>
+      <div class="guide-card fade-up d2">
+        <div class="guide-card-icon">⚡</div>
+        <h3 class="guide-card-title">Les effets sur votre cerveau</h3>
+        <p class="guide-card-body">Le scroll excessif réduit la capacité d'attention, augmente l'anxiété et perturbe le sommeil. Des études montrent que 2h+ de réseaux sociaux par jour augmentent le risque de dépression de 70% chez les 18-35 ans.</p>
+        <span class="guide-tag-badge">Science</span>
+      </div>
+      <div class="guide-card fade-up d3">
+        <div class="guide-card-icon">🛡️</div>
+        <h3 class="guide-card-title">Comment ScrollOut vous aide</h3>
+        <p class="guide-card-body">En bloquant l'accès aux apps addictives pendant vos sessions, ScrollOut brise la boucle dopaminergique. Après 21 jours d'utilisation, nos utilisateurs rapportent une réduction moyenne de 68% de leur temps d'écran.</p>
+        <span class="guide-tag-badge">Solution</span>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <a href="#final-cta" class="guide-cta fade-up">Télécharger ScrollOut — Gratuit</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WHY SCROLLOUT ─────────────────────────────────────────────────── -->
+<section id="why-scrollout">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag fade-up"><span class="tag">vs the competition</span></div>
+      <h2 class="section-title fade-up d1">Why choose<br><span class="grad-text">ScrollOut?</span></h2>
+      <p class="section-sub fade-up d2">We built what other apps were afraid to.</p>
+    </div>
+    <div class="why-grid">
+
+      <div class="why-card fade-up d1">
+        <span class="why-icon">🔐</span>
+        <h3 class="why-title">No escape hatch</h3>
+        <p class="why-desc">SOS Mode cannot be cancelled. Other apps let you override blocks with one tap — we don't.</p>
+        <div class="why-comparison">
+          <div class="why-row">
+            <span class="why-row-label">Unbreakable SOS lock</span>
+            <div class="why-badges"><span class="why-yes">✓ ScrollOut</span><span class="why-no">✗ Others</span></div>
+          </div>
+          <div class="why-row">
+            <span class="why-row-label">Override requires password</span>
+            <div class="why-badges"><span class="why-yes">✓ ScrollOut</span><span class="why-no">✗ Opal</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="why-card fade-up d2">
+        <span class="why-icon">📊</span>
+        <h3 class="why-title">AI-powered insights</h3>
+        <p class="why-desc">Smart recommendations based on your usage patterns — not generic tips copied from a blog.</p>
+        <div class="why-comparison">
+          <div class="why-row">
+            <span class="why-row-label">Personalized focus tips</span>
+            <div class="why-badges"><span class="why-yes">✓ ScrollOut</span><span class="why-no">✗ Screen Time</span></div>
+          </div>
+          <div class="why-row">
+            <span class="why-row-label">Pattern-based alerts</span>
+            <div class="why-badges"><span class="why-yes">✓ ScrollOut</span><span class="why-no">✗ Screen Time</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="why-card fade-up d3">
+        <span class="why-icon">✨</span>
+        <h3 class="why-title">Beautiful design</h3>
+        <p class="why-desc">Dark premium UI built for Gen Z. Not a boring settings screen dressed up as an app.</p>
+        <div class="why-comparison">
+          <div class="why-row">
+            <span class="why-row-label">Premium dark UI</span>
+            <div class="why-badges"><span class="why-yes">✓ ScrollOut</span><span class="why-no">✗ Screen Time</span></div>
+          </div>
+          <div class="why-row">
+            <span class="why-row-label">Focus Score gamification</span>
+            <div class="why-badges"><span class="why-yes">✓ ScrollOut</span><span class="why-no">✗ Opal</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="why-card fade-up d4">
+        <span class="why-icon">🆓</span>
+        <h3 class="why-title">Free to start</h3>
+        <p class="why-desc">Core features are free, forever. No paywall after 3 days. No credit card required to try.</p>
+        <div class="why-comparison">
+          <div class="why-row">
+            <span class="why-row-label">Free core blocking</span>
+            <div class="why-badges"><span class="why-yes">✓ ScrollOut</span><span class="why-no">✗ Opal</span></div>
+          </div>
+          <div class="why-row">
+            <span class="why-row-label">No trial expiry pressure</span>
+            <div class="why-badges"><span class="why-yes">✓ ScrollOut</span><span class="why-no">✗ Others</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOCUS MODES ───────────────────────────────────────────────────── -->
+<section id="focus-modes">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag fade-up"><span class="tag">Science-backed</span></div>
+      <h2 class="section-title fade-up d1">Four ways to<br><span class="grad-text">enter the zone</span></h2>
+      <p class="section-sub fade-up d2">Pick the method that fits your brain. Switch anytime.</p>
+    </div>
+    <div class="modes-grid">
+      <div class="mode-card pomodoro fade-up d1">
+        <span class="mode-badge">Classic</span>
+        <span class="mode-icon">🍅</span>
+        <h3 class="mode-title">Pomodoro</h3>
+        <div class="mode-time">25 min focus / 5 min break</div>
+        <p class="mode-desc">The original time-box method. Sprint, rest, repeat. Perfect for tasks you keep avoiding.</p>
+      </div>
+      <div class="mode-card deepwork fade-up d2">
+        <span class="mode-badge">Intense</span>
+        <span class="mode-icon">🧠</span>
+        <h3 class="mode-title">Deep Work</h3>
+        <div class="mode-time">60 – 120 min continuous</div>
+        <p class="mode-desc">Cal Newport's method. Long uninterrupted blocks for complex thinking and real creative output.</p>
+      </div>
+      <div class="mode-card fiftytwo fade-up d3">
+        <span class="mode-badge">Research</span>
+        <span class="mode-icon">⏱</span>
+        <h3 class="mode-title">52 / 17 Method</h3>
+        <div class="mode-time">52 min focus / 17 min break</div>
+        <p class="mode-desc">Backed by DeskTime research. Work-to-break ratio used by the top 10% most productive workers.</p>
+      </div>
+      <div class="mode-card sos fade-up d4">
+        <span class="mode-badge">🆘 Nuclear</span>
+        <span class="mode-icon">🔐</span>
+        <h3 class="mode-title">SOS Mode</h3>
+        <div class="mode-time">Full lockdown · No exit</div>
+        <p class="mode-desc">Can't cancel. Can't override. Once activated, you're locked in until the timer ends. Use wisely.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATS ─────────────────────────────────────────────────────────── -->
+<section id="stats">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title fade-up">The numbers<br><span class="grad-text">speak for themselves</span></h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card fade-up d1">
+        <div class="stat-num" data-target="50000">0</div>
+        <div class="stat-label">Active Users</div>
+      </div>
+      <div class="stat-card fade-up d2">
+        <div class="stat-num" style="-webkit-text-fill-color:transparent;background:var(--grad);-webkit-background-clip:text;background-clip:text;">4.9 ★</div>
+        <div class="stat-label">App Store Rating</div>
+      </div>
+      <div class="stat-card fade-up d3">
+        <div class="stat-num" data-target="1000000">0</div>
+        <div class="stat-label">Hours Saved</div>
+      </div>
+      <div class="stat-card fade-up d4">
+        <div class="stat-num" data-target="12000">0</div>
+        <div class="stat-label">Verified Reviews</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─────────────────────────────────────────────────── -->
+<section id="testimonials">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag fade-up"><span class="tag">Real people, real results</span></div>
+      <h2 class="section-title fade-up d1">They got their<br><span class="grad-text">life back</span></h2>
+    </div>
+    <div class="testimonials-track">
+      <div class="review-card fade-up d1">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">SOS Mode literally saved me during finals. I activated it, couldn't get back into TikTok, and wrote 8 pages. This app is the only reason I passed.</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#7c5cfc,#2dd4bf);">M</div>
+          <div>
+            <div class="review-name">Marie T.</div>
+            <div class="review-handle">@mariet · App Store ★★★★★</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card fade-up d2">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">Sleep Mode is a game changer. I used to be on my phone until 1am. Now it locks everything at 10pm automatically and I fall asleep in minutes. Anxiety gone.</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#ff6b6b,#f5a623);">C</div>
+          <div>
+            <div class="review-name">Camille R.</div>
+            <div class="review-handle">@camillefit · App Store ★★★★★</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card fade-up d3">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">I went from 5h screen time daily to under 1h30 in 3 weeks. The Focus Score is addictive in the best way possible. My boss noticed the difference before I did.</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#2dd4bf,#5eead4);">T</div>
+          <div>
+            <div class="review-name">Thomas K.</div>
+            <div class="review-handle">@thomask · App Store ★★★★★</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FINAL CTA ─────────────────────────────────────────────────────── -->
+<section id="final-cta">
+  <div class="cta-glow"></div>
+  <div class="fade-up">
+    <h2 class="cta-title syne">Stop scrolling.<br><span class="grad-text">Start living.</span></h2>
+    <p class="cta-sub">Free to download. No subscription required to get started.</p>
+    <div class="cta-btn-wrap">
+      <a href="#" class="btn-appstore">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download on App Store — Free
+      </a>
+    </div>
+    <p class="cta-note">iOS 16.0+ required · Rated 4.9 ★ · 12,000+ reviews</p>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-wrap">
+
+    <!-- Top: logo + store badges -->
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo syne"><span>⏱</span> ScrollOut</div>
+        <div class="footer-tagline">Scroll less. Live more.</div>
+      </div>
+      <div class="footer-store-badges">
+        <!-- App Store -->
+        <a href="#" class="footer-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          <div class="footer-badge-text">
+            <span class="footer-badge-label">Download on the</span>
+            <span class="footer-badge-name">App Store</span>
+          </div>
+        </a>
+        <!-- Google Play (colorful) -->
+        <a href="#" class="footer-badge">
+          <svg width="22" height="22" viewBox="0 0 22 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 0L0 12L9 12Z" fill="#4285F4"/>
+            <path d="M0 12L0 24L9 12Z" fill="#34A853"/>
+            <path d="M0 0L22 12L9 12Z" fill="#FBBC04"/>
+            <path d="M9 12L22 12L0 24Z" fill="#EA4335"/>
+          </svg>
+          <div class="footer-badge-text">
+            <span class="footer-badge-label">Get it on</span>
+            <span class="footer-badge-name">Google Play</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Middle: 4-column grid -->
+    <div class="footer-cols">
+      <div>
+        <div class="footer-col-title">Company</div>
+        <div class="footer-col-links">
+          <a href="mailto:support@scrollout.app">Contact Us</a>
+          <a href="#stats">About</a>
+          <a href="#">Careers</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <div class="footer-col-links">
+          <a href="terms.html">Conditions Générales</a>
+          <a href="privacy.html">Politique de Confidentialité</a>
+          <a href="subconditions.html">Sous-conditions</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <div class="footer-col-links">
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#" class="overlay-link" data-target="support">FAQs</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Support</div>
+        <div class="footer-col-links">
+          <a href="#" class="overlay-link" data-target="support">Help Center</a>
+          <a href="mailto:support@scrollout.app">Contact</a>
+          <a href="mailto:support@scrollout.app">Bug Report</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom bar: copyright · socials · tagline -->
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 ScrollOut. All rights reserved.</span>
+      <div class="footer-socials">
+        <a href="https://tiktok.com/@scrollout" target="_blank" rel="noopener" class="social-link" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </a>
+        <a href="https://instagram.com/scrollout" target="_blank" rel="noopener" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </a>
+        <a href="https://x.com/scrollout" target="_blank" rel="noopener" class="social-link" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+        </a>
+      </div>
+      <span class="footer-made">Made with ❤️ for focus</span>
+    </div>
+
+  </div>
+</footer>
+
+<!-- ─── JAVASCRIPT ────────────────────────────────────────────────────── -->
+<script>
+// ── Intersection Observer — fade-up ──────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Trigger hero elements immediately
+setTimeout(() => {
+  document.querySelectorAll('#hero .fade-up').forEach(el => el.classList.add('visible'));
+}, 100);
+
+// ── Counter animation ─────────────────────────────────────────────────
+function animateCounter(el, target, suffix = '') {
+  const duration = 2000;
+  const start = performance.now();
+  const isLarge = target >= 100000;
+
+  function format(n) {
+    if (target >= 1000000) return (n / 1000000).toFixed(1) + 'M+';
+    if (target >= 10000) return Math.floor(n / 1000) + 'K+';
+    return Math.floor(n).toLocaleString() + '+';
+  }
+
+  function step(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = format(eased * target);
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = format(target);
+  }
+  requestAnimationFrame(step);
+}
+
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && e.target.dataset.target) {
+      const target = parseInt(e.target.dataset.target);
+      animateCounter(e.target, target);
+      counterObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('[data-target]').forEach(el => counterObserver.observe(el));
+
+// ── Smooth scroll for nav links ───────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// ── Nav scroll ────────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 10);
+}, { passive: true });
+
+// ── Hamburger / mobile menu ───────────────────────────────────────────
+const hamburger = document.getElementById('nav-hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+
+function openMenu() {
+  mobileMenu.classList.add('open');
+  mobileMenu.setAttribute('aria-hidden', 'false');
+  hamburger.classList.add('open');
+  hamburger.setAttribute('aria-label', 'Close menu');
+  document.body.style.overflow = 'hidden';
+}
+function closeMenu() {
+  mobileMenu.classList.remove('open');
+  mobileMenu.setAttribute('aria-hidden', 'true');
+  hamburger.classList.remove('open');
+  hamburger.setAttribute('aria-label', 'Open menu');
+  document.body.style.overflow = '';
+}
+
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+});
+
+// Close on any mob link click
+mobileMenu.querySelectorAll('.mob-link, .mob-cta').forEach(el => {
+  el.addEventListener('click', closeMenu);
+});
+
+// Mob support link mirrors desktop support link
+document.getElementById('mob-support-link')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  closeMenu();
+  setTimeout(() => document.getElementById('nav-support-link')?.click(), 300);
+});
+
+// Close on Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mobileMenu.classList.contains('open')) closeMenu();
+});
+
+// ── Pricing toggle ─────────────────────────────────────────────────────
+(function() {
+  const toggle = document.getElementById('pricing-toggle');
+  if (!toggle) return;
+  const indicator = document.getElementById('toggle-indicator');
+  const btns = toggle.querySelectorAll('.pricing-toggle-btn');
+  const cards = { monthly: 'card-monthly', annual: 'card-annual', lifetime: 'card-lifetime' };
+
+  function moveIndicator(btn) {
+    indicator.style.left = btn.offsetLeft + 'px';
+    indicator.style.width = btn.offsetWidth + 'px';
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      moveIndicator(btn);
+      const plan = btn.dataset.plan;
+      Object.entries(cards).forEach(([p, id]) => {
+        const card = document.getElementById(id);
+        if (card) card.style.opacity = (p === plan) ? '1' : '0.55';
+      });
+    });
+  });
+
+  requestAnimationFrame(() => {
+    const active = toggle.querySelector('.pricing-toggle-btn.active');
+    if (active) moveIndicator(active);
+  });
+})();
+
+// ── Overlay sections (support / terms / privacy) ──────────────────────
+const overlayIds = ['support', 'terms', 'privacy'];
+function getMainEls() {
+  return document.querySelectorAll('body > *:not(nav):not(#mobile-menu):not(#support):not(#terms):not(#privacy)');
+}
+function showOverlay(id) {
+  overlayIds.forEach(s => document.getElementById(s)?.classList.remove('active'));
+  getMainEls().forEach(el => { el.dataset.pd = el.style.display; el.style.display = 'none'; });
+  document.getElementById(id)?.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function hideOverlays() {
+  overlayIds.forEach(s => document.getElementById(s)?.classList.remove('active'));
+  getMainEls().forEach(el => { el.style.display = el.dataset.pd ?? ''; });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+document.getElementById('nav-support-link')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('support')?.classList.contains('active') ? hideOverlays() : showOverlay('support');
+});
+overlayIds.forEach(id => {
+  document.getElementById(id + '-close-btn')?.addEventListener('click', hideOverlays);
+});
+document.querySelectorAll('.overlay-link[data-target]').forEach(link => {
+  link.addEventListener('click', (e) => { e.preventDefault(); showOverlay(link.dataset.target); });
+});
+
+// ── FAQ Accordion ─────────────────────────────────────────────────────
+document.querySelectorAll('.faq-q').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+</script>
+</body>
+</html>

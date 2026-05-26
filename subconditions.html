@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sous-conditions — ScrollOut</title>
+<meta name="description" content="Sous-conditions d'utilisation de ScrollOut.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08080f;
+  --bg2: #0d0d1a;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.12);
+  --violet: #7c5cfc;
+  --teal: #2dd4bf;
+  --violet2: #9b7ffe;
+  --teal2: #5eead4;
+  --text: #ffffff;
+  --text2: rgba(255,255,255,0.65);
+  --text3: rgba(255,255,255,0.35);
+  --grad: linear-gradient(135deg, #7c5cfc, #2dd4bf);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Manrope', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ─── NAVBAR ────────────────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  background: rgba(8,8,15,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  height: 64px;
+  display: flex; align-items: center;
+  padding: 0 32px;
+  transition: background 0.3s;
+}
+nav.scrolled { background: rgba(8,8,15,0.97); }
+.nav-inner {
+  width: 100%; max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative;
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 19px;
+  display: flex; align-items: center; gap: 7px;
+  flex-shrink: 0;
+}
+.nav-logo span { font-size: 20px; }
+.nav-links {
+  display: flex; align-items: center; gap: 2px;
+  list-style: none;
+  position: absolute; left: 50%; transform: translateX(-50%);
+}
+.nav-links a {
+  font-size: 14px; font-weight: 500; color: var(--text2);
+  transition: color 0.2s; padding: 6px 12px; border-radius: 6px;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.nav-cta {
+  background: #fff; color: #08080f;
+  padding: 9px 20px; border-radius: 8px;
+  font-size: 13.5px; font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,255,255,0.2); }
+.nav-hamburger {
+  display: none; background: none; border: none; cursor: pointer;
+  padding: 4px; color: var(--text2); transition: color 0.2s;
+}
+.nav-hamburger:hover { color: var(--text); }
+.hamburger-icon { display: flex; flex-direction: column; gap: 5px; }
+.hamburger-icon span {
+  display: block; width: 22px; height: 2px;
+  background: currentColor; border-radius: 2px;
+  transition: transform 0.3s cubic-bezier(.22,1,.36,1), opacity 0.25s;
+}
+.nav-hamburger.open .hamburger-icon span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-hamburger.open .hamburger-icon span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav-hamburger.open .hamburger-icon span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ─── MOBILE MENU ───────────────────────────────────────────────────── */
+#mobile-menu {
+  position: fixed; top: 64px; left: 0; right: 0; bottom: 0; z-index: 997;
+  background: rgba(8,8,15,0.98);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  padding: 28px 28px 40px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; visibility: hidden; transform: translateY(-10px);
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(.22,1,.36,1), visibility 0.28s;
+  pointer-events: none;
+}
+#mobile-menu.open { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: all; }
+.mob-link {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px; font-weight: 700; color: var(--text2);
+  padding: 18px 0; display: block;
+  border-bottom: 1px solid var(--border); transition: color 0.2s;
+}
+.mob-link:hover { color: var(--text); }
+.mob-cta {
+  display: block; text-align: center;
+  background: #fff; color: #08080f;
+  padding: 16px; border-radius: 12px;
+  font-size: 16px; font-weight: 700; margin-top: 28px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.mob-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,255,255,0.15); }
+
+/* ─── CONTENT ───────────────────────────────────────────────────────── */
+.legal-wrap {
+  max-width: 760px; margin: 0 auto;
+  padding: 104px 24px 80px;
+}
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13.5px; font-weight: 600; color: var(--text3);
+  margin-bottom: 40px;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--text2); }
+.back-link svg { width: 16px; height: 16px; fill: currentColor; }
+.legal-header { margin-bottom: 48px; }
+.legal-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(124,92,252,0.12);
+  border: 1px solid rgba(124,92,252,0.25);
+  border-radius: 100px;
+  padding: 5px 14px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--violet2);
+  margin-bottom: 16px;
+}
+.legal-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 800; line-height: 1.1;
+  margin-bottom: 12px;
+}
+.legal-meta { font-size: 13px; color: var(--text3); }
+
+/* Language toggle */
+.lang-toggle {
+  display: inline-flex; align-items: center;
+  background: var(--surface2); border-radius: 100px; padding: 3px;
+  margin-bottom: 40px; position: relative;
+}
+.lang-toggle-indicator {
+  position: absolute; top: 3px; bottom: 3px;
+  background: var(--violet); border-radius: 100px;
+  transition: left 0.28s cubic-bezier(.22,1,.36,1), width 0.28s cubic-bezier(.22,1,.36,1);
+}
+.lang-btn {
+  background: none; border: none; cursor: pointer;
+  padding: 7px 18px; border-radius: 100px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px; font-weight: 600; color: var(--text3);
+  position: relative; z-index: 1;
+  transition: color 0.2s;
+}
+.lang-btn.active { color: #fff; }
+
+/* Sections */
+.legal-section { margin-bottom: 40px; }
+.legal-section h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 700; color: #fff;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.legal-section p {
+  font-size: 14.5px; line-height: 1.75; color: var(--text2);
+  margin-bottom: 10px;
+}
+.legal-section ul {
+  list-style: none; margin: 10px 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.legal-section ul li {
+  font-size: 14.5px; line-height: 1.7; color: var(--text2);
+  padding-left: 20px; position: relative;
+}
+.legal-section ul li::before {
+  content: ''; position: absolute; left: 0; top: 10px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--violet);
+}
+.legal-section a { color: var(--violet2); border-bottom: 1px solid rgba(155,127,254,0.3); }
+.legal-section a:hover { color: var(--teal2); }
+
+/* Warning box */
+.warning-box {
+  background: rgba(255,80,80,0.06);
+  border: 1px solid rgba(255,80,80,0.2);
+  border-radius: 14px; padding: 18px 20px;
+  margin: 14px 0; display: flex; gap: 14px; align-items: flex-start;
+}
+.warning-box-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.warning-box p { color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.65; margin: 0; }
+.warning-box strong { color: #ff8080; }
+
+/* Info box */
+.info-box {
+  background: rgba(124,92,252,0.07);
+  border: 1px solid rgba(124,92,252,0.2);
+  border-radius: 14px; padding: 18px 20px;
+  margin: 14px 0;
+}
+.info-box p { color: var(--text2); font-size: 14px; line-height: 1.65; margin: 0; }
+.info-box strong { color: var(--violet2); }
+
+/* Process steps */
+.steps { display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+.step {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px;
+}
+.step-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--grad); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: #fff;
+}
+.step-text strong { display: block; font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.step-text span { font-size: 13px; color: var(--text3); line-height: 1.5; }
+
+.contact-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin-top: 10px;
+}
+.contact-card svg { width: 22px; height: 22px; fill: var(--violet2); flex-shrink: 0; }
+.contact-card a { color: var(--violet2); font-weight: 600; font-size: 14.5px; }
+
+/* ─── FOOTER ────────────────────────────────────────────────────────── */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 64px 32px 0;
+}
+.footer-wrap { max-width: 1160px; margin: 0 auto; }
+.footer-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 32px; flex-wrap: wrap;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+}
+.footer-brand { display: flex; flex-direction: column; gap: 8px; }
+.footer-logo { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+.footer-tagline { font-size: 13px; color: var(--text3); }
+.footer-store-badges { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.footer-badge { display: inline-flex; align-items: center; gap: 10px; background: #000; color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 10px 18px; border-radius: 12px; font-family: 'Manrope', sans-serif; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+.footer-badge:hover { transform: scale(1.04) translateY(-1px); box-shadow: 0 8px 28px rgba(124,92,252,0.3); border-color: rgba(255,255,255,0.38); }
+.footer-badge-text { display: flex; flex-direction: column; }
+.footer-badge-label { font-size: 9px; font-weight: 500; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+.footer-badge-name { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; padding: 48px 0; border-bottom: 1px solid var(--border); }
+.footer-col-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--violet2); margin-bottom: 16px; }
+.footer-col-links { display: flex; flex-direction: column; gap: 10px; }
+.footer-col-links a { font-size: 13.5px; color: var(--text2); transition: color 0.2s; cursor: pointer; }
+.footer-col-links a:hover { color: #fff; }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; gap: 20px; flex-wrap: wrap; }
+.footer-copy { font-size: 12px; color: var(--text3); }
+.footer-made { font-size: 12px; color: var(--text3); }
+.footer-socials { display: flex; align-items: center; gap: 10px; }
+.social-link { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s; }
+.social-link svg { width: 16px; height: 16px; fill: rgba(255,255,255,0.45); transition: fill 0.25s; }
+.social-link:hover { border-color: rgba(124,92,252,0.6); box-shadow: 0 0 16px rgba(124,92,252,0.4); transform: translateY(-2px); }
+.social-link:hover svg { fill: #fff; }
+
+/* ─── RESPONSIVE ────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+  .nav-hamburger { display: flex; }
+  .footer-top { flex-direction: column; }
+  .footer-cols { grid-template-columns: 1fr 1fr; }
+  .footer-bottom { flex-direction: column; align-items: center; text-align: center; }
+}
+@media (max-width: 480px) {
+  nav { padding: 0 20px; }
+  .legal-wrap { padding-top: 88px; }
+}
+</style>
+</head>
+<body>
+
+<nav id="main-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo" style="font-family:'Syne',sans-serif"><span>⏱</span> ScrollOut</a>
+    <ul class="nav-links">
+      <li><a href="index.html#hero">Home</a></li>
+      <li><a href="index.html#features">Features</a></li>
+      <li><a href="index.html#pricing">Pricing</a></li>
+      <li><a href="index.html#stats">About</a></li>
+      <li><a href="index.html">Support</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="index.html#final-cta" class="nav-cta">Try Free</a>
+      <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu">
+        <span class="hamburger-icon">
+          <span></span><span></span><span></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div id="mobile-menu" aria-hidden="true">
+  <a class="mob-link" href="index.html#hero">Home</a>
+  <a class="mob-link" href="index.html#features">Features</a>
+  <a class="mob-link" href="index.html#pricing">Pricing</a>
+  <a class="mob-link" href="index.html#stats">About</a>
+  <a class="mob-link" href="index.html">Support</a>
+  <a class="mob-cta" href="index.html#final-cta">Try Free →</a>
+</div>
+
+<main class="legal-wrap">
+
+  <a href="index.html" class="back-link">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    Back to ScrollOut
+  </a>
+
+  <div class="legal-header">
+    <div class="legal-tag">Legal</div>
+    <h1 class="legal-title" id="page-title">Sous-conditions</h1>
+    <p class="legal-meta" id="page-meta">Dernière mise à jour : Mai 2026</p>
+  </div>
+
+  <div class="lang-toggle" id="lang-toggle">
+    <div class="lang-toggle-indicator" id="lang-indicator"></div>
+    <button class="lang-btn active" data-lang="fr">Français</button>
+    <button class="lang-btn" data-lang="en">English</button>
+  </div>
+
+  <!-- ─── FRANÇAIS ─── -->
+  <div id="content-fr">
+
+    <div class="legal-section">
+      <h2>1. Conditions d'abonnement détaillées</h2>
+      <p>Les abonnements ScrollOut Pro sont proposés via l'App Store d'Apple. En souscrivant un abonnement, vous acceptez les conditions suivantes :</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <strong>Renouvellement automatique</strong>
+            <span>Votre abonnement se renouvelle automatiquement à la fin de chaque période de facturation au tarif en vigueur, sauf annulation préalable.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <strong>Annulation</strong>
+            <span>Vous devez annuler votre abonnement au moins 24 heures avant la date de renouvellement. L'annulation se fait via Réglages → [Votre nom] → Abonnements sur votre iPhone.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <strong>Remboursements</strong>
+            <span>Les remboursements sont gérés exclusivement via l'App Store d'Apple. ScrollOut ne peut pas traiter directement les demandes de remboursement en dehors de la politique Apple.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <p><strong>Accès continu :</strong> Après annulation, vous conservez l'accès aux fonctionnalités Pro jusqu'à la fin de la période de facturation en cours. Aucun remboursement au prorata n'est accordé pour les jours restants.</p>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>2. Conditions d'utilisation du bloqueur d'applications</h2>
+      <p>Le bloqueur d'applications de ScrollOut fonctionne via le framework Family Controls d'Apple (Screen Time). Son utilisation est soumise aux conditions suivantes :</p>
+      <ul>
+        <li>ScrollOut <strong style="color:#fff">nécessite l'autorisation Screen Time iOS</strong> pour fonctionner. Sans cette autorisation, le blocage d'applications n'est pas possible</li>
+        <li>Le blocage s'applique uniquement aux applications sélectionnées par l'utilisateur</li>
+        <li>L'efficacité du blocage dépend de la version d'iOS et de la configuration de votre appareil</li>
+      </ul>
+
+      <div class="warning-box">
+        <div class="warning-box-icon">🆘</div>
+        <p><strong>Mode SOS — IRRÉVERSIBLE :</strong> Une fois le Mode SOS activé, il est impossible de l'annuler avant l'expiration du timer choisi. ScrollOut ne peut pas, et ne pourra pas, déverrouiller une session SOS en cours. Cette restriction est intentionnelle et constitue la fonctionnalité principale du Mode SOS.</p>
+      </div>
+
+      <p>ScrollOut n'est <strong style="color:#fff">pas responsable</strong> des applications qui ne seraient pas bloquées en raison de :</p>
+      <ul>
+        <li>Une mise à jour iOS modifiant le comportement de l'API Screen Time</li>
+        <li>Des applications tierces utilisant des méthodes de contournement du système</li>
+        <li>Une configuration incorrecte de l'autorisation Screen Time</li>
+        <li>Des restrictions imposées par votre entreprise ou établissement scolaire (MDM)</li>
+      </ul>
+    </div>
+
+    <div class="legal-section">
+      <h2>3. Conditions du programme de streaks</h2>
+      <p>ScrollOut propose un système de streaks (séries) pour encourager la régularité. Ce système est soumis aux règles suivantes :</p>
+      <ul>
+        <li>Un streak représente le nombre de jours consécutifs où l'objectif de focus a été atteint</li>
+        <li>Le streak est <strong style="color:#fff">automatiquement réinitialisé à zéro</strong> si l'objectif quotidien n'est pas atteint avant minuit (heure locale)</li>
+        <li>Il n'est <strong style="color:#fff">pas possible de récupérer un streak perdu</strong>, quelle qu'en soit la raison (bug, oubli, problème technique)</li>
+        <li>ScrollOut ne peut garantir la continuité des streaks en cas de perte de données ou de réinstallation de l'application</li>
+      </ul>
+      <div class="info-box">
+        <p><strong>Conseil :</strong> Synchronisez régulièrement votre compte pour protéger vos données de streak. En cas de bug avéré causant la perte d'un streak, contactez-nous à <a href="mailto:support@scrollout.app" style="color:var(--violet2)">support@scrollout.app</a> — nous examinerons les cas au cas par cas.</p>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>4. Politique de support</h2>
+      <p>Notre équipe de support s'engage à répondre à toutes les demandes dans les délais suivants :</p>
+      <ul>
+        <li>Réponse initiale : <strong style="color:#fff">sous 48 heures ouvrées</strong> (heure de Paris, du lundi au vendredi)</li>
+        <li>Bugs critiques (application inutilisable) : traitement prioritaire sous 24h ouvrées</li>
+        <li>Demandes de fonctionnalités : examinées lors de nos cycles de développement trimestriels</li>
+      </ul>
+      <p>Le support est disponible exclusivement par email. Nous ne proposons pas de support par téléphone ou chat en direct pour le moment.</p>
+      <div class="contact-card">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <a href="mailto:support@scrollout.app">support@scrollout.app</a>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>5. Mises à jour des conditions</h2>
+      <p>ScrollOut se réserve le droit de modifier ces sous-conditions à tout moment. En cas de changement majeur :</p>
+      <ul>
+        <li>Vous serez notifié <strong style="color:#fff">au moins 30 jours avant</strong> l'entrée en vigueur des modifications</li>
+        <li>La notification sera envoyée par email et/ou via une notification dans l'application</li>
+        <li>Votre utilisation continue du Service après la date d'entrée en vigueur vaut acceptation des nouvelles conditions</li>
+        <li>Si vous refusez les nouvelles conditions, vous pouvez résilier votre abonnement avant leur entrée en vigueur</li>
+      </ul>
+      <p>La date de « Dernière mise à jour » en haut de cette page indique quand ces conditions ont été modifiées pour la dernière fois.</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>6. Contact</h2>
+      <p>Pour toute question concernant ces sous-conditions :</p>
+      <div class="contact-card">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <a href="mailto:support@scrollout.app">support@scrollout.app</a>
+      </div>
+    </div>
+
+  </div><!-- end content-fr -->
+
+  <!-- ─── ENGLISH ─── -->
+  <div id="content-en" style="display:none">
+
+    <div class="legal-section">
+      <h2>1. Detailed Subscription Terms</h2>
+      <p>ScrollOut Pro subscriptions are offered through the Apple App Store. By subscribing, you agree to the following terms:</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <strong>Automatic Renewal</strong>
+            <span>Your subscription automatically renews at the end of each billing period at the current rate, unless cancelled beforehand.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <strong>Cancellation</strong>
+            <span>You must cancel your subscription at least 24 hours before the renewal date. Cancellation is done via Settings → [Your Name] → Subscriptions on your iPhone.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <strong>Refunds</strong>
+            <span>Refunds are managed exclusively through the Apple App Store. ScrollOut cannot directly process refund requests outside of Apple's policy.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <p><strong>Continued Access:</strong> After cancellation, you retain access to Pro features until the end of the current billing period. No prorated refund is given for remaining days.</p>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>2. App Blocker Terms of Use</h2>
+      <p>ScrollOut's app blocker works through Apple's Family Controls framework (Screen Time). Its use is subject to the following conditions:</p>
+      <ul>
+        <li>ScrollOut <strong style="color:#fff">requires iOS Screen Time authorization</strong> to function. Without this permission, app blocking is not possible</li>
+        <li>Blocking applies only to applications selected by the user</li>
+        <li>Blocking effectiveness depends on the iOS version and your device configuration</li>
+      </ul>
+
+      <div class="warning-box">
+        <div class="warning-box-icon">🆘</div>
+        <p><strong>SOS Mode — IRREVERSIBLE:</strong> Once SOS Mode is activated, it cannot be cancelled before the chosen timer expires. ScrollOut cannot, and will not be able to, unlock an ongoing SOS session. This restriction is intentional and is the core feature of SOS Mode.</p>
+      </div>
+
+      <p>ScrollOut is <strong style="color:#fff">not responsible</strong> for applications that may not be blocked due to:</p>
+      <ul>
+        <li>An iOS update changing the behavior of the Screen Time API</li>
+        <li>Third-party apps using system bypass methods</li>
+        <li>Incorrect Screen Time permission configuration</li>
+        <li>Restrictions imposed by your company or school (MDM)</li>
+      </ul>
+    </div>
+
+    <div class="legal-section">
+      <h2>3. Streak Program Terms</h2>
+      <p>ScrollOut offers a streak system to encourage consistency. This system is subject to the following rules:</p>
+      <ul>
+        <li>A streak represents the number of consecutive days the focus goal was achieved</li>
+        <li>The streak is <strong style="color:#fff">automatically reset to zero</strong> if the daily goal is not met before midnight (local time)</li>
+        <li>It is <strong style="color:#fff">not possible to recover a lost streak</strong>, regardless of the reason (bug, oversight, technical issue)</li>
+        <li>ScrollOut cannot guarantee streak continuity in case of data loss or app reinstallation</li>
+      </ul>
+      <div class="info-box">
+        <p><strong>Tip:</strong> Regularly sync your account to protect your streak data. In case of a proven bug causing streak loss, contact us at <a href="mailto:support@scrollout.app" style="color:var(--violet2)">support@scrollout.app</a> — we review cases individually.</p>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>4. Support Policy</h2>
+      <p>Our support team commits to responding to all requests within the following timeframes:</p>
+      <ul>
+        <li>Initial response: <strong style="color:#fff">within 48 business hours</strong> (Paris time, Monday to Friday)</li>
+        <li>Critical bugs (app unusable): priority handling within 24 business hours</li>
+        <li>Feature requests: reviewed during our quarterly development cycles</li>
+      </ul>
+      <p>Support is available exclusively by email. We do not offer phone or live chat support at this time.</p>
+      <div class="contact-card">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <a href="mailto:support@scrollout.app">support@scrollout.app</a>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>5. Terms Updates</h2>
+      <p>ScrollOut reserves the right to modify these sub-conditions at any time. For major changes:</p>
+      <ul>
+        <li>You will be notified <strong style="color:#fff">at least 30 days before</strong> the changes take effect</li>
+        <li>Notification will be sent by email and/or via an in-app notification</li>
+        <li>Your continued use of the Service after the effective date constitutes acceptance of the new terms</li>
+        <li>If you refuse the new terms, you may cancel your subscription before they take effect</li>
+      </ul>
+      <p>The "Last updated" date at the top of this page indicates when these terms were last modified.</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>6. Contact</h2>
+      <p>For any questions regarding these sub-conditions:</p>
+      <div class="contact-card">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <a href="mailto:support@scrollout.app">support@scrollout.app</a>
+      </div>
+    </div>
+
+  </div><!-- end content-en -->
+
+</main>
+
+<footer>
+  <div class="footer-wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo"><span>⏱</span> ScrollOut</div>
+        <div class="footer-tagline">Scroll less. Live more.</div>
+      </div>
+      <div class="footer-store-badges">
+        <a href="#" class="footer-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          <div class="footer-badge-text">
+            <span class="footer-badge-label">Download on the</span>
+            <span class="footer-badge-name">App Store</span>
+          </div>
+        </a>
+        <a href="#" class="footer-badge">
+          <svg width="22" height="22" viewBox="0 0 22 24">
+            <path d="M0 0L0 12L9 12Z" fill="#4285F4"/>
+            <path d="M0 12L0 24L9 12Z" fill="#34A853"/>
+            <path d="M0 0L22 12L9 12Z" fill="#FBBC04"/>
+            <path d="M9 12L22 12L0 24Z" fill="#EA4335"/>
+          </svg>
+          <div class="footer-badge-text">
+            <span class="footer-badge-label">Get it on</span>
+            <span class="footer-badge-name">Google Play</span>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <div class="footer-col-title">Company</div>
+        <div class="footer-col-links">
+          <a href="mailto:support@scrollout.app">Contact Us</a>
+          <a href="index.html#stats">About</a>
+          <a href="#">Careers</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <div class="footer-col-links">
+          <a href="terms.html">Conditions Générales</a>
+          <a href="privacy.html">Politique de Confidentialité</a>
+          <a href="subconditions.html">Sous-conditions</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <div class="footer-col-links">
+          <a href="index.html#features">Features</a>
+          <a href="index.html#pricing">Pricing</a>
+          <a href="index.html">FAQs</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Support</div>
+        <div class="footer-col-links">
+          <a href="index.html">Help Center</a>
+          <a href="mailto:support@scrollout.app">Contact</a>
+          <a href="mailto:support@scrollout.app">Bug Report</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 ScrollOut. All rights reserved.</span>
+      <div class="footer-socials">
+        <a href="https://tiktok.com/@scrollout" target="_blank" rel="noopener" class="social-link" aria-label="TikTok">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </a>
+        <a href="https://instagram.com/scrollout" target="_blank" rel="noopener" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </a>
+        <a href="https://x.com/scrollout" target="_blank" rel="noopener" class="social-link" aria-label="X">
+          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+        </a>
+      </div>
+      <span class="footer-made">Made with ❤️ for focus</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Nav scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 10);
+}, { passive: true });
+
+// Hamburger
+const hamburger = document.getElementById('nav-hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  const open = mobileMenu.classList.toggle('open');
+  hamburger.classList.toggle('open', open);
+  mobileMenu.setAttribute('aria-hidden', String(!open));
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+mobileMenu.querySelectorAll('.mob-link, .mob-cta').forEach(el => {
+  el.addEventListener('click', () => {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+});
+
+// Language toggle
+(function() {
+  const toggle = document.getElementById('lang-toggle');
+  const indicator = document.getElementById('lang-indicator');
+  const btns = toggle.querySelectorAll('.lang-btn');
+  const titles = { fr: "Sous-conditions", en: "Sub-conditions" };
+  const metas  = { fr: "Dernière mise à jour : Mai 2026", en: "Last updated: May 2026" };
+
+  function moveIndicator(btn) {
+    indicator.style.left  = btn.offsetLeft + 'px';
+    indicator.style.width = btn.offsetWidth + 'px';
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.lang;
+      btns.forEach(b => b.classList.toggle('active', b === btn));
+      moveIndicator(btn);
+      document.getElementById('content-fr').style.display = lang === 'fr' ? '' : 'none';
+      document.getElementById('content-en').style.display = lang === 'en' ? '' : 'none';
+      document.getElementById('page-title').textContent = titles[lang];
+      document.getElementById('page-meta').textContent  = metas[lang];
+      document.documentElement.lang = lang;
+    });
+  });
+
+  requestAnimationFrame(() => {
+    const active = toggle.querySelector('.lang-btn.active');
+    if (active) moveIndicator(active);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Politique de Confidentialité — ScrollOut</title>
+<meta name="description" content="Politique de Confidentialité de ScrollOut. Vos données, votre contrôle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08080f;
+  --bg2: #0d0d1a;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.12);
+  --violet: #7c5cfc;
+  --teal: #2dd4bf;
+  --violet2: #9b7ffe;
+  --teal2: #5eead4;
+  --text: #ffffff;
+  --text2: rgba(255,255,255,0.65);
+  --text3: rgba(255,255,255,0.35);
+  --grad: linear-gradient(135deg, #7c5cfc, #2dd4bf);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Manrope', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ─── NAVBAR ────────────────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  background: rgba(8,8,15,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  height: 64px;
+  display: flex; align-items: center;
+  padding: 0 32px;
+  transition: background 0.3s;
+}
+nav.scrolled { background: rgba(8,8,15,0.97); }
+.nav-inner {
+  width: 100%; max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative;
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 19px;
+  display: flex; align-items: center; gap: 7px;
+  flex-shrink: 0;
+}
+.nav-logo span { font-size: 20px; }
+.nav-links {
+  display: flex; align-items: center; gap: 2px;
+  list-style: none;
+  position: absolute; left: 50%; transform: translateX(-50%);
+}
+.nav-links a {
+  font-size: 14px; font-weight: 500; color: var(--text2);
+  transition: color 0.2s; padding: 6px 12px; border-radius: 6px;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.nav-cta {
+  background: #fff; color: #08080f;
+  padding: 9px 20px; border-radius: 8px;
+  font-size: 13.5px; font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,255,255,0.2); }
+.nav-hamburger {
+  display: none; background: none; border: none; cursor: pointer;
+  padding: 4px; color: var(--text2); transition: color 0.2s;
+}
+.nav-hamburger:hover { color: var(--text); }
+.hamburger-icon { display: flex; flex-direction: column; gap: 5px; }
+.hamburger-icon span {
+  display: block; width: 22px; height: 2px;
+  background: currentColor; border-radius: 2px;
+  transition: transform 0.3s cubic-bezier(.22,1,.36,1), opacity 0.25s;
+}
+.nav-hamburger.open .hamburger-icon span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-hamburger.open .hamburger-icon span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav-hamburger.open .hamburger-icon span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ─── MOBILE MENU ───────────────────────────────────────────────────── */
+#mobile-menu {
+  position: fixed; top: 64px; left: 0; right: 0; bottom: 0; z-index: 997;
+  background: rgba(8,8,15,0.98);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  padding: 28px 28px 40px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; visibility: hidden; transform: translateY(-10px);
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(.22,1,.36,1), visibility 0.28s;
+  pointer-events: none;
+}
+#mobile-menu.open { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: all; }
+.mob-link {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px; font-weight: 700; color: var(--text2);
+  padding: 18px 0; display: block;
+  border-bottom: 1px solid var(--border); transition: color 0.2s;
+}
+.mob-link:hover { color: var(--text); }
+.mob-cta {
+  display: block; text-align: center;
+  background: #fff; color: #08080f;
+  padding: 16px; border-radius: 12px;
+  font-size: 16px; font-weight: 700; margin-top: 28px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.mob-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,255,255,0.15); }
+
+/* ─── CONTENT ───────────────────────────────────────────────────────── */
+.legal-wrap {
+  max-width: 760px; margin: 0 auto;
+  padding: 104px 24px 80px;
+}
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13.5px; font-weight: 600; color: var(--text3);
+  margin-bottom: 40px;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--text2); }
+.back-link svg { width: 16px; height: 16px; fill: currentColor; }
+.legal-header { margin-bottom: 48px; }
+.legal-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(45,212,191,0.1);
+  border: 1px solid rgba(45,212,191,0.25);
+  border-radius: 100px;
+  padding: 5px 14px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--teal2);
+  margin-bottom: 16px;
+}
+.legal-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 800; line-height: 1.1;
+  margin-bottom: 12px;
+}
+.legal-meta { font-size: 13px; color: var(--text3); }
+
+/* Language toggle */
+.lang-toggle {
+  display: inline-flex; align-items: center;
+  background: var(--surface2); border-radius: 100px; padding: 3px;
+  margin-bottom: 40px; position: relative;
+}
+.lang-toggle-indicator {
+  position: absolute; top: 3px; bottom: 3px;
+  background: var(--teal); border-radius: 100px;
+  transition: left 0.28s cubic-bezier(.22,1,.36,1), width 0.28s cubic-bezier(.22,1,.36,1);
+}
+.lang-btn {
+  background: none; border: none; cursor: pointer;
+  padding: 7px 18px; border-radius: 100px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px; font-weight: 600; color: var(--text3);
+  position: relative; z-index: 1;
+  transition: color 0.2s;
+}
+.lang-btn.active { color: #fff; }
+
+/* Sections */
+.legal-section { margin-bottom: 40px; }
+.legal-section h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 700; color: #fff;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.legal-section p {
+  font-size: 14.5px; line-height: 1.75; color: var(--text2);
+  margin-bottom: 10px;
+}
+.legal-section ul {
+  list-style: none; margin: 10px 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.legal-section ul li {
+  font-size: 14.5px; line-height: 1.7; color: var(--text2);
+  padding-left: 20px; position: relative;
+}
+.legal-section ul li::before {
+  content: ''; position: absolute; left: 0; top: 10px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--teal);
+}
+.legal-section a { color: var(--teal2); border-bottom: 1px solid rgba(94,234,212,0.3); }
+.legal-section a:hover { color: var(--violet2); }
+
+/* Data cards */
+.data-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin: 14px 0;
+}
+.data-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px;
+}
+.data-card-icon { font-size: 22px; margin-bottom: 8px; }
+.data-card-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.data-card-desc { font-size: 12.5px; color: var(--text3); line-height: 1.5; }
+.data-card.yes { border-color: rgba(45,212,191,0.25); }
+.data-card.no  { border-color: rgba(255,80,80,0.2); }
+.data-card.yes .data-card-title { color: var(--teal2); }
+.data-card.no  .data-card-title { color: #ff8080; }
+
+/* GDPR rights */
+.rights-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin: 14px 0;
+}
+.right-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px;
+}
+.right-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: rgba(124,92,252,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.right-text strong { display: block; font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.right-text span { font-size: 12px; color: var(--text3); line-height: 1.4; }
+
+.contact-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin-top: 10px;
+}
+.contact-card svg { width: 22px; height: 22px; fill: var(--teal2); flex-shrink: 0; }
+.contact-card a { color: var(--teal2); font-weight: 600; font-size: 14.5px; }
+
+.highlight-box {
+  background: rgba(45,212,191,0.06);
+  border: 1px solid rgba(45,212,191,0.2);
+  border-radius: 14px; padding: 18px 20px;
+  margin: 14px 0;
+}
+.highlight-box p { color: var(--text2); font-size: 14px; line-height: 1.7; margin: 0; }
+.highlight-box strong { color: var(--teal2); }
+
+/* ─── FOOTER ────────────────────────────────────────────────────────── */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 64px 32px 0;
+}
+.footer-wrap { max-width: 1160px; margin: 0 auto; }
+.footer-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 32px; flex-wrap: wrap;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+}
+.footer-brand { display: flex; flex-direction: column; gap: 8px; }
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 800;
+  display: flex; align-items: center; gap: 7px;
+}
+.footer-tagline { font-size: 13px; color: var(--text3); }
+.footer-store-badges { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.footer-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #000; color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 10px 18px; border-radius: 12px;
+  font-family: 'Manrope', sans-serif;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.footer-badge:hover { transform: scale(1.04) translateY(-1px); box-shadow: 0 8px 28px rgba(124,92,252,0.3); border-color: rgba(255,255,255,0.38); }
+.footer-badge-text { display: flex; flex-direction: column; }
+.footer-badge-label { font-size: 9px; font-weight: 500; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+.footer-badge-name { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; padding: 48px 0; border-bottom: 1px solid var(--border); }
+.footer-col-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--violet2); margin-bottom: 16px; }
+.footer-col-links { display: flex; flex-direction: column; gap: 10px; }
+.footer-col-links a { font-size: 13.5px; color: var(--text2); transition: color 0.2s; cursor: pointer; }
+.footer-col-links a:hover { color: #fff; }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; gap: 20px; flex-wrap: wrap; }
+.footer-copy { font-size: 12px; color: var(--text3); }
+.footer-made { font-size: 12px; color: var(--text3); }
+.footer-socials { display: flex; align-items: center; gap: 10px; }
+.social-link { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s; }
+.social-link svg { width: 16px; height: 16px; fill: rgba(255,255,255,0.45); transition: fill 0.25s; }
+.social-link:hover { border-color: rgba(124,92,252,0.6); box-shadow: 0 0 16px rgba(124,92,252,0.4); transform: translateY(-2px); }
+.social-link:hover svg { fill: #fff; }
+
+/* ─── RESPONSIVE ────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+  .nav-hamburger { display: flex; }
+  .footer-top { flex-direction: column; }
+  .footer-cols { grid-template-columns: 1fr 1fr; }
+  .footer-bottom { flex-direction: column; align-items: center; text-align: center; }
+  .data-grid, .rights-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  nav { padding: 0 20px; }
+  .legal-wrap { padding-top: 88px; }
+}
+</style>
+</head>
+<body>
+
+<nav id="main-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo" style="font-family:'Syne',sans-serif"><span>⏱</span> ScrollOut</a>
+    <ul class="nav-links">
+      <li><a href="index.html#hero">Home</a></li>
+      <li><a href="index.html#features">Features</a></li>
+      <li><a href="index.html#pricing">Pricing</a></li>
+      <li><a href="index.html#stats">About</a></li>
+      <li><a href="index.html">Support</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="index.html#final-cta" class="nav-cta">Try Free</a>
+      <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu">
+        <span class="hamburger-icon">
+          <span></span><span></span><span></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div id="mobile-menu" aria-hidden="true">
+  <a class="mob-link" href="index.html#hero">Home</a>
+  <a class="mob-link" href="index.html#features">Features</a>
+  <a class="mob-link" href="index.html#pricing">Pricing</a>
+  <a class="mob-link" href="index.html#stats">About</a>
+  <a class="mob-link" href="index.html">Support</a>
+  <a class="mob-cta" href="index.html#final-cta">Try Free →</a>
+</div>
+
+<main class="legal-wrap">
+
+  <a href="index.html" class="back-link">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    Back to ScrollOut
+  </a>
+
+  <div class="legal-header">
+    <div class="legal-tag">Privacy</div>
+    <h1 class="legal-title" id="page-title">Politique de Confidentialité</h1>
+    <p class="legal-meta" id="page-meta">Dernière mise à jour : Mai 2026</p>
+  </div>
+
+  <div class="lang-toggle" id="lang-toggle">
+    <div class="lang-toggle-indicator" id="lang-indicator"></div>
+    <button class="lang-btn active" data-lang="fr">Français</button>
+    <button class="lang-btn" data-lang="en">English</button>
+  </div>
+
+  <!-- ─── FRANÇAIS ─── -->
+  <div id="content-fr">
+
+    <div class="legal-section">
+      <h2>1. Notre engagement</h2>
+      <div class="highlight-box">
+        <p>Chez ScrollOut, <strong>nous respectons votre vie privée</strong>. Notre mission est de vous aider à vous concentrer — pas de collecter ou monétiser vos données. Cette politique explique exactement quelles données nous collectons, pourquoi, et comment vous pouvez les contrôler.</p>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>2. Données collectées</h2>
+      <p>Nous collectons uniquement les données strictement nécessaires au fonctionnement du Service :</p>
+      <div class="data-grid">
+        <div class="data-card yes">
+          <div class="data-card-icon">📧</div>
+          <div class="data-card-title">Email &amp; nom d'utilisateur</div>
+          <div class="data-card-desc">Pour créer et gérer votre compte ScrollOut</div>
+        </div>
+        <div class="data-card yes">
+          <div class="data-card-icon">⏱</div>
+          <div class="data-card-title">Sessions focus</div>
+          <div class="data-card-desc">Durées et types de sessions pour vos statistiques personnelles</div>
+        </div>
+        <div class="data-card yes">
+          <div class="data-card-icon">📊</div>
+          <div class="data-card-title">Statistiques d'utilisation</div>
+          <div class="data-card-desc">Données agrégées de temps d'écran pour vos tableaux de bord</div>
+        </div>
+        <div class="data-card yes">
+          <div class="data-card-icon">📱</div>
+          <div class="data-card-title">Informations appareil</div>
+          <div class="data-card-desc">Type d'appareil et version iOS pour le support technique</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>3. Ce que nous ne collectons PAS</h2>
+      <div class="data-grid">
+        <div class="data-card no">
+          <div class="data-card-icon">📍</div>
+          <div class="data-card-title">Pas de localisation</div>
+          <div class="data-card-desc">Nous ne savons jamais où vous êtes</div>
+        </div>
+        <div class="data-card no">
+          <div class="data-card-icon">👥</div>
+          <div class="data-card-title">Pas de contacts ni messages</div>
+          <div class="data-card-desc">Vos communications restent privées</div>
+        </div>
+        <div class="data-card no">
+          <div class="data-card-icon">💰</div>
+          <div class="data-card-title">Jamais de vente de données</div>
+          <div class="data-card-desc">Vos données ne sont jamais vendues à des tiers</div>
+        </div>
+        <div class="data-card no">
+          <div class="data-card-icon">🚫</div>
+          <div class="data-card-title">Aucune publicité</div>
+          <div class="data-card-desc">ScrollOut ne contient aucun réseau publicitaire</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>4. Utilisation des données</h2>
+      <p>Vos données sont utilisées exclusivement pour :</p>
+      <ul>
+        <li>Fournir et améliorer les fonctionnalités de l'application</li>
+        <li>Afficher vos statistiques et historique de sessions</li>
+        <li>Vous envoyer des notifications de l'application (si activées)</li>
+        <li>Assurer le support client</li>
+        <li>Détecter et corriger les bugs techniques</li>
+      </ul>
+      <p>Nous n'utilisons jamais vos données à des fins de marketing, de profilage commercial, ou de ciblage publicitaire.</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>5. Services tiers</h2>
+      <p>ScrollOut utilise les services tiers suivants, tous conformes au RGPD :</p>
+      <ul>
+        <li><strong style="color:#fff">Supabase</strong> — stockage sécurisé des données de compte (hébergement EU, chiffrement en transit et au repos, certifié SOC 2)</li>
+        <li><strong style="color:#fff">RevenueCat</strong> — gestion des abonnements et achats in-app (ne reçoit pas vos données de navigation ou de sessions focus)</li>
+        <li><strong style="color:#fff">Apple Sign In / Google Sign In</strong> — authentification optionnelle (nous ne recevons que l'email, jamais votre mot de passe)</li>
+      </ul>
+    </div>
+
+    <div class="legal-section">
+      <h2>6. Conservation et suppression</h2>
+      <p>Vos données sont conservées tant que votre compte est actif. Si vous supprimez votre compte :</p>
+      <ul>
+        <li>Toutes vos données personnelles sont supprimées dans un délai de <strong style="color:#fff">30 jours</strong></li>
+        <li>Les données anonymisées et agrégées peuvent être conservées à des fins statistiques</li>
+        <li>Les données de facturation sont conservées conformément aux obligations légales (10 ans)</li>
+      </ul>
+      <p>Pour demander la suppression immédiate de vos données, envoyez un email à <a href="mailto:scrolloutapp@gmail.com">scrolloutapp@gmail.com</a> avec l'objet « Suppression de données ».</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>7. Vos droits RGPD</h2>
+      <p>En tant qu'utilisateur européen, vous disposez des droits suivants :</p>
+      <div class="rights-grid">
+        <div class="right-item">
+          <div class="right-icon">👁</div>
+          <div class="right-text">
+            <strong>Droit d'accès</strong>
+            <span>Obtenir une copie de toutes vos données</span>
+          </div>
+        </div>
+        <div class="right-item">
+          <div class="right-icon">✏️</div>
+          <div class="right-text">
+            <strong>Droit de rectification</strong>
+            <span>Corriger des données inexactes</span>
+          </div>
+        </div>
+        <div class="right-item">
+          <div class="right-icon">🗑</div>
+          <div class="right-text">
+            <strong>Droit à l'effacement</strong>
+            <span>Demander la suppression de vos données</span>
+          </div>
+        </div>
+        <div class="right-item">
+          <div class="right-icon">📤</div>
+          <div class="right-text">
+            <strong>Droit à la portabilité</strong>
+            <span>Recevoir vos données dans un format lisible</span>
+          </div>
+        </div>
+      </div>
+      <p>Pour exercer l'un de ces droits, contactez-nous à <a href="mailto:scrolloutapp@gmail.com">scrolloutapp@gmail.com</a>. Nous répondrons dans un délai de 30 jours.</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>8. Protection des mineurs</h2>
+      <p>ScrollOut n'est pas destiné aux enfants de moins de 13 ans. Nous ne collectons pas sciemment de données personnelles auprès d'enfants de moins de 13 ans. Si vous pensez qu'un mineur nous a fourni des informations personnelles, contactez-nous immédiatement à <a href="mailto:scrolloutapp@gmail.com">scrolloutapp@gmail.com</a>.</p>
+      <p>Pour les utilisateurs âgés de 13 à 17 ans, nous recommandons l'utilisation avec l'accord d'un parent ou tuteur légal.</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>9. Contact</h2>
+      <p>Pour toute question relative à la protection de vos données personnelles :</p>
+      <div class="contact-card">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <a href="mailto:scrolloutapp@gmail.com">scrolloutapp@gmail.com</a>
+      </div>
+    </div>
+
+  </div><!-- end content-fr -->
+
+  <!-- ─── ENGLISH ─── -->
+  <div id="content-en" style="display:none">
+
+    <div class="legal-section">
+      <h2>1. Our Commitment</h2>
+      <div class="highlight-box">
+        <p>At ScrollOut, <strong>we respect your privacy</strong>. Our mission is to help you focus — not to collect or monetize your data. This policy explains exactly what data we collect, why, and how you can control it.</p>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>2. Data We Collect</h2>
+      <p>We only collect data strictly necessary for the Service to function:</p>
+      <div class="data-grid">
+        <div class="data-card yes">
+          <div class="data-card-icon">📧</div>
+          <div class="data-card-title">Email &amp; username</div>
+          <div class="data-card-desc">To create and manage your ScrollOut account</div>
+        </div>
+        <div class="data-card yes">
+          <div class="data-card-icon">⏱</div>
+          <div class="data-card-title">Focus sessions</div>
+          <div class="data-card-desc">Duration and type of sessions for your personal statistics</div>
+        </div>
+        <div class="data-card yes">
+          <div class="data-card-icon">📊</div>
+          <div class="data-card-title">Usage statistics</div>
+          <div class="data-card-desc">Aggregated screen time data for your dashboards</div>
+        </div>
+        <div class="data-card yes">
+          <div class="data-card-icon">📱</div>
+          <div class="data-card-title">Device information</div>
+          <div class="data-card-desc">Device type and iOS version for technical support</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>3. What We Do NOT Collect</h2>
+      <div class="data-grid">
+        <div class="data-card no">
+          <div class="data-card-icon">📍</div>
+          <div class="data-card-title">No location data</div>
+          <div class="data-card-desc">We never know where you are</div>
+        </div>
+        <div class="data-card no">
+          <div class="data-card-icon">👥</div>
+          <div class="data-card-title">No contacts or messages</div>
+          <div class="data-card-desc">Your communications remain private</div>
+        </div>
+        <div class="data-card no">
+          <div class="data-card-icon">💰</div>
+          <div class="data-card-title">Data never sold</div>
+          <div class="data-card-desc">Your data is never sold to third parties</div>
+        </div>
+        <div class="data-card no">
+          <div class="data-card-icon">🚫</div>
+          <div class="data-card-title">No advertising</div>
+          <div class="data-card-desc">ScrollOut contains no ad networks</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>4. How We Use Your Data</h2>
+      <p>Your data is used exclusively to:</p>
+      <ul>
+        <li>Provide and improve application features</li>
+        <li>Display your statistics and session history</li>
+        <li>Send you app notifications (if enabled)</li>
+        <li>Provide customer support</li>
+        <li>Detect and fix technical bugs</li>
+      </ul>
+      <p>We never use your data for marketing, commercial profiling, or advertising targeting.</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>5. Third-Party Services</h2>
+      <p>ScrollOut uses the following third-party services, all GDPR compliant:</p>
+      <ul>
+        <li><strong style="color:#fff">Supabase</strong> — secure account data storage (EU hosting, encrypted in transit and at rest, SOC 2 certified)</li>
+        <li><strong style="color:#fff">RevenueCat</strong> — subscription and in-app purchase management (does not receive your browsing or focus session data)</li>
+        <li><strong style="color:#fff">Apple Sign In / Google Sign In</strong> — optional authentication (we only receive your email, never your password)</li>
+      </ul>
+    </div>
+
+    <div class="legal-section">
+      <h2>6. Data Retention and Deletion</h2>
+      <p>Your data is retained as long as your account is active. If you delete your account:</p>
+      <ul>
+        <li>All your personal data is deleted within <strong style="color:#fff">30 days</strong></li>
+        <li>Anonymized and aggregated data may be retained for statistical purposes</li>
+        <li>Billing data is retained in accordance with legal obligations (10 years)</li>
+      </ul>
+      <p>To request immediate deletion of your data, send an email to <a href="mailto:scrolloutapp@gmail.com">scrolloutapp@gmail.com</a> with the subject "Data Deletion".</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>7. Your GDPR Rights</h2>
+      <p>As a European user, you have the following rights:</p>
+      <div class="rights-grid">
+        <div class="right-item">
+          <div class="right-icon">👁</div>
+          <div class="right-text">
+            <strong>Right of Access</strong>
+            <span>Obtain a copy of all your data</span>
+          </div>
+        </div>
+        <div class="right-item">
+          <div class="right-icon">✏️</div>
+          <div class="right-text">
+            <strong>Right of Rectification</strong>
+            <span>Correct inaccurate data</span>
+          </div>
+        </div>
+        <div class="right-item">
+          <div class="right-icon">🗑</div>
+          <div class="right-text">
+            <strong>Right to Erasure</strong>
+            <span>Request deletion of your data</span>
+          </div>
+        </div>
+        <div class="right-item">
+          <div class="right-icon">📤</div>
+          <div class="right-text">
+            <strong>Right to Portability</strong>
+            <span>Receive your data in a readable format</span>
+          </div>
+        </div>
+      </div>
+      <p>To exercise any of these rights, contact us at <a href="mailto:scrolloutapp@gmail.com">scrolloutapp@gmail.com</a>. We will respond within 30 days.</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>8. Protection of Minors</h2>
+      <p>ScrollOut is not intended for children under 13 years of age. We do not knowingly collect personal data from children under 13. If you believe a minor has provided us with personal information, contact us immediately at <a href="mailto:scrolloutapp@gmail.com">scrolloutapp@gmail.com</a>.</p>
+      <p>For users aged 13 to 17, we recommend use with parental or guardian consent.</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>9. Contact</h2>
+      <p>For any questions regarding the protection of your personal data:</p>
+      <div class="contact-card">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <a href="mailto:scrolloutapp@gmail.com">scrolloutapp@gmail.com</a>
+      </div>
+    </div>
+
+  </div><!-- end content-en -->
+
+</main>
+
+<footer>
+  <div class="footer-wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo"><span>⏱</span> ScrollOut</div>
+        <div class="footer-tagline">Scroll less. Live more.</div>
+      </div>
+      <div class="footer-store-badges">
+        <a href="#" class="footer-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          <div class="footer-badge-text">
+            <span class="footer-badge-label">Download on the</span>
+            <span class="footer-badge-name">App Store</span>
+          </div>
+        </a>
+        <a href="#" class="footer-badge">
+          <svg width="22" height="22" viewBox="0 0 22 24">
+            <path d="M0 0L0 12L9 12Z" fill="#4285F4"/>
+            <path d="M0 12L0 24L9 12Z" fill="#34A853"/>
+            <path d="M0 0L22 12L9 12Z" fill="#FBBC04"/>
+            <path d="M9 12L22 12L0 24Z" fill="#EA4335"/>
+          </svg>
+          <div class="footer-badge-text">
+            <span class="footer-badge-label">Get it on</span>
+            <span class="footer-badge-name">Google Play</span>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <div class="footer-col-title">Company</div>
+        <div class="footer-col-links">
+          <a href="mailto:scrolloutapp@gmail.com">Contact Us</a>
+          <a href="index.html#stats">About</a>
+          <a href="#">Careers</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <div class="footer-col-links">
+          <a href="terms.html">Conditions Générales</a>
+          <a href="privacy.html">Politique de Confidentialité</a>
+          <a href="subconditions.html">Sous-conditions</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <div class="footer-col-links">
+          <a href="index.html#features">Features</a>
+          <a href="index.html#pricing">Pricing</a>
+          <a href="index.html">FAQs</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Support</div>
+        <div class="footer-col-links">
+          <a href="index.html">Help Center</a>
+          <a href="mailto:scrolloutapp@gmail.com">Contact</a>
+          <a href="mailto:scrolloutapp@gmail.com">Bug Report</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 ScrollOut. All rights reserved.</span>
+      <div class="footer-socials">
+        <a href="https://tiktok.com/@scrollout" target="_blank" rel="noopener" class="social-link" aria-label="TikTok">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+        </a>
+        <a href="https://instagram.com/scrollout" target="_blank" rel="noopener" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </a>
+        <a href="https://x.com/scrollout" target="_blank" rel="noopener" class="social-link" aria-label="X">
+          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+        </a>
+      </div>
+      <span class="footer-made">Made with ❤️ for focus</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Nav scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 10);
+}, { passive: true });
+
+// Hamburger
+const hamburger = document.getElementById('nav-hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  const open = mobileMenu.classList.toggle('open');
+  hamburger.classList.toggle('open', open);
+  mobileMenu.setAttribute('aria-hidden', String(!open));
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+mobileMenu.querySelectorAll('.mob-link, .mob-cta').forEach(el => {
+  el.addEventListener('click', () => {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+});
+
+// Language toggle
+(function() {
+  const toggle = document.getElementById('lang-toggle');
+  const indicator = document.getElementById('lang-indicator');
+  const btns = toggle.querySelectorAll('.lang-btn');
+  const titles = { fr: "Politique de Confidentialité", en: "Privacy Policy" };
+  const metas  = { fr: "Dernière mise à jour : Mai 2026", en: "Last updated: May 2026" };
+
+  function moveIndicator(btn) {
+    indicator.style.left  = btn.offsetLeft + 'px';
+    indicator.style.width = btn.offsetWidth + 'px';
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.lang;
+      btns.forEach(b => b.classList.toggle('active', b === btn));
+      moveIndicator(btn);
+      document.getElementById('content-fr').style.display = lang === 'fr' ? '' : 'none';
+      document.getElementById('content-en').style.display = lang === 'en' ? '' : 'none';
+      document.getElementById('page-title').textContent = titles[lang];
+      document.getElementById('page-meta').textContent  = metas[lang];
+      document.documentElement.lang = lang;
+    });
+  });
+
+  requestAnimationFrame(() => {
+    const active = toggle.querySelector('.lang-btn.active');
+    if (active) moveIndicator(active);
+  });
+})();
+</script>
+</body>
+</html>
